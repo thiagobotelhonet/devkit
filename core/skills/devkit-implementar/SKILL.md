@@ -16,7 +16,7 @@ argument-hint: "[T01 | descrição da correção pequena]"
 
 1. **Teste primeiro.** Escreva o teste do cenário da regra, com o código dela no nome (`RN-PED-01` no front, `RN_PED_01` no C#). Rode e veja falhar pelo motivo certo. Teste que já nasce passando não prova nada: descubra por quê.
 2. **Código.** O mínimo para passar, no jeito do que já existe em volta.
-3. **Rode** os testes da parte mexida, com lint e tipos.
+3. **Rode** só os testes da pasta mexida, com lint e tipos: o módulo na API, a funcionalidade na tela. Mexeu em peça que outros usam, rode também os testes de quem usa. A suíte inteira roda uma vez, na conferência, e não a cada tarefa.
 4. **Marque** `[x]`, atualize o "Onde parei" (próximo passo, o que já tentou e não deu certo, o que está em aberto) e faça **um commit** com o código da tarefa na mensagem.
 
 ## Duas frentes
