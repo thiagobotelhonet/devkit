@@ -39,6 +39,7 @@ Tarefas `[P]` vizinhas também podem ir para subagentes, cada um com seus arquiv
 - **Dúvida de negócio para a tarefa.** Pergunte à pessoa e leve a resposta para a `/devkit-regras`. Não escolha por ela nem deixe comentário no código.
 - O plano não funciona na prática: pare, diga o que descobriu e proponha a mudança. Plano mudado pede novo ok.
 - Falhou duas vezes do mesmo jeito: não tente a terceira igual. Ache a causa ou anote em "Já tentei" e mostre à pessoa.
+- Tocou num assunto da tabela de `docs/padroes/seguranca.md` (se existir): siga o "Ao criar" e escreva o teste do "Prova".
 - Nada que nenhuma tarefa pediu.
 
 ## No fim

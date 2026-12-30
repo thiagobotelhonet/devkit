@@ -10,6 +10,8 @@ API em .NET 10 (`back`), painel em React (`admin`), PostgreSQL e login pelo Keyc
 | `infra`, `compose.yaml` | o ambiente local e a configuração do Keycloak | |
 | `scripts` | ambiente local e geradores de código | `README.md` |
 
+**Mexeu em acesso, login, dado de pessoa, campo de texto, pacote, configuração ou integração:** leia em `docs/padroes/seguranca.md` só a parte que a tabela do topo indicar.
+
 **Cadastro novo** (clientes, produtos) sai do `node scripts/new-cadastro.mjs`, com API, telas e testes. Não escreva à mão.
 
 Todo comando daqui quem roda é você, não a pessoa. Ela pede "põe no ar", "para tudo" ou "abre a tela", e você roda o `node scripts/ambiente.mjs` (`subir`, `estado`, `parar`) e abre o endereço no navegador. `apagar` só com o sim dela: some com o banco local.

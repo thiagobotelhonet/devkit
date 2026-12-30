@@ -55,7 +55,7 @@ Quem roda é a IA, seguindo os padrões. Cada um explica as opções com `--help
 - `docs/regras`: o que o sistema faz. As regras do login e dos usuários vieram do modelo e esperam a validação de quem é dono do produto.
 - `docs/constitution.md`: o que não se negocia.
 - `docs/design/identidade.md`: a aparência.
-- `docs/padroes`: como se escreve o código e como as telas se comportam.
+- `docs/padroes`: como se escreve o código, como as telas se comportam e como o sistema se protege (as dez falhas da OWASP, edição 2025).
 
 ## O que ainda não vem pronto
 

@@ -1,6 +1,6 @@
 # Índice dos códigos
 
-O que significa cada código citado nos comentários do código. Regra de negócio (`RN-...`) está em `docs/regras/`. Como fazer está em [back.md](back.md) e [admin.md](admin.md), e como a tela se comporta, em [telas.md](telas.md).
+O que significa cada código citado nos comentários do código. Regra de negócio (`RN-...`) está em `docs/regras/`. Como fazer está em [back.md](back.md) e [admin.md](admin.md), e como a tela se comporta, em [telas.md](telas.md). Segurança está em [seguranca.md](seguranca.md).
 
 Código novo no código ganha uma linha aqui. Código que ninguém mais cita sai.
 
@@ -75,6 +75,12 @@ Código novo no código ganha uma linha aqui. Código que ninguém mais cita sai
 | EXT-06 | dado de tenant leva `ITenantEntity`, `IsTenantData`, RLS na migração e `RequireTenant` no endpoint |
 | EXT-07 | a ação da trilha é declarada antes de gravar; endpoint administrativo usa `WithActionName` |
 | EXT-10 | limite de requisições próprio é uma política com nome, aplicada no endpoint |
+
+## A01 a A10 · Segurança
+
+| Código | O que decide |
+|---|---|
+| A01 a A10 | as dez falhas da OWASP, edição 2025; cada uma tem a sua seção em [seguranca.md](seguranca.md) |
 
 ## SAP e TAP · Acesso no back
 

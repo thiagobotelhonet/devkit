@@ -20,7 +20,7 @@ Diz como as regras validadas viram sistema, numa página. A pessoa aprova o plan
    - **Cadastro** (lista, novo, detalhes, editar, excluir): sai do gerador do projeto, quando houver, com telas e testes. Escreva em Decisões o nome em inglês, o módulo e o grupo do menu, e detalhe só os campos e o que foge do padrão (`docs/padroes/admin.md`, "Cadastro novo").
    - Campo com limite ou caractere fora do padrão do projeto (`docs/padroes`): diga em Dados. O que copia uma tela que já existe: abra o código dela e diga o que muda.
    - Decisões: o que escolheu, por quê, e o que descartou. Uma linha cada.
-   - Riscos: o que pode dar errado de verdade nesta entrega e como você vai perceber.
+   - Riscos: o que pode dar errado de verdade nesta entrega e como você vai perceber. Mais uma pergunta: quem ganharia algo burlando isto, e como? Se existir `docs/padroes/seguranca.md`, a tabela do topo diz que partes ler.
    - Como validar: os passos que a pessoa faz na tela para ver funcionando.
    - Seção sem mudança leva "Não muda". Não invente conteúdo para preencher.
    - Regra que não cabe numa entrega de poucos dias: proponha dividir e diga o que fica em Fora.

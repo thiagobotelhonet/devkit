@@ -16,7 +16,7 @@ O que vale em todo o projeto e não se negocia em cada entrega. Curto de propós
 
 ## Segurança e dados
 
-7. Toda rota exige login e permissão. A que não exigir diz por quê no plano.
+7. Toda rota exige login e permissão. A que não exigir diz por quê no plano. As prevenções de `docs/padroes/seguranca.md`, quando o projeto tem esse documento, valem em toda entrega, e a exceção também se explica no plano.
 8. O dado de um cliente nunca aparece para outro, nem em mensagem de erro, contagem ou exportação.
 9. Dado pessoal só com motivo escrito na regra. Não vai para log, nome de arquivo nem endereço de página.
 10. Senha, chave e token ficam fora do repositório.
