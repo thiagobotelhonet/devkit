@@ -228,7 +228,7 @@ Então aparece "Informe um e-mail válido." no campo e nada é gravado
 **Bordas**
 
 - Nome só com espaços: "Informe o nome."
-- Nome com 200 caracteres: grava; com 201: "Use no máximo 200 caracteres."
+- Nome com 200 caracteres: grava; com 201: "Use no máximo 200 caracteres." Um emoji conta 1.
 - E-mail com 254 e ID com 255 caracteres: gravam; com um a mais: a mensagem do limite.
 - "paulo@localhost": aceita. "paulo@@exemplo.com.br": recusa.
 - Vários campos errados: todas as mensagens de uma vez, e o cursor vai ao primeiro.

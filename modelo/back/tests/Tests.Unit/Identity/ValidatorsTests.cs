@@ -15,6 +15,15 @@ public sealed class ValidatorsTests
         validator.TestValidate(new RegisterUserRequest(subject, "Maria", "maria@example.test")).ShouldHaveValidationErrorFor(x => x.Subject);
     [Fact] public void Email_invalid() =>
         validator.TestValidate(new RegisterUserRequest("subject", "Maria", "invalid")).ShouldHaveValidationErrorFor(x => x.UserEmail);
+    // A coluna conta 200 caracteres, e o Length do C# conta 400: o emoji ocupa duas posições nele.
+    [Fact] public void RN_UP_43_emoji_counts_as_one_character_in_the_limit()
+    {
+        static string Emojis(int count) => string.Concat(Enumerable.Repeat("🌻", count));
+        validator.TestValidate(new RegisterUserRequest("subject", Emojis(200), "maria@example.test")).ShouldNotHaveAnyValidationErrors();
+        validator.TestValidate(new RegisterUserRequest("subject", Emojis(201), "maria@example.test"))
+            .ShouldHaveValidationErrorFor(x => x.UserName).WithErrorMessage("Use no máximo 200 caracteres.");
+        validator.TestValidate(new RegisterUserRequest("subject", new string('a', 201), "maria@example.test")).ShouldHaveValidationErrorFor(x => x.UserName);
+    }
     // O NUL passa no NotEmpty e no EmailAddress e não sai no Trim; sem esta recusa, chega ao banco e vira 500.
     [Fact] public void Text_the_database_does_not_store_is_refused_in_each_field()
     {

@@ -22,15 +22,15 @@ public sealed class RegisterUserValidator : AbstractValidator<RegisterUserReques
     public RegisterUserValidator()
     {
         RuleFor(x => x.Subject).NotEmpty().WithMessage(ValidationMessages.Required)
-            .MaximumLength(255).WithMessage(ValidationMessages.MaximumLength)
+            .MaximumCharacters(255).WithMessage(ValidationMessages.MaximumLength)
             .Must(x => x is not null && x == x.Trim()).WithMessage("Retire os espaços do começo e do fim.")
             .Must(Storable).WithMessage(ValidationMessages.InvalidCharacters);
         RuleFor(x => x.UserName).NotEmpty().WithMessage("Informe o nome.")
-            .MaximumLength(200).WithMessage(ValidationMessages.MaximumLength)
+            .MaximumCharacters(200).WithMessage(ValidationMessages.MaximumLength)
             .Must(Storable).WithMessage(ValidationMessages.InvalidCharacters);
         RuleFor(x => x.UserEmail).NotEmpty().WithMessage("Informe o e-mail.")
             .EmailAddress().WithMessage(ValidationMessages.EmailInvalid)
-            .MaximumLength(254).WithMessage(ValidationMessages.MaximumLength)
+            .MaximumCharacters(254).WithMessage(ValidationMessages.MaximumLength)
             .Must(Storable).WithMessage(ValidationMessages.InvalidCharacters);
     }
 

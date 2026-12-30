@@ -107,7 +107,7 @@ Saem `Request`, `Response`, `Validator`, `UseCase`, `Endpoint`, `AccessPolicy` e
 - O padrão das colunas está em `ModuleModelConventions`: texto de 200, `decimal(18,2)` e enum como texto.
 - Exclusão é lógica. Data é `DateTimeOffset`, lida do `TimeProvider`.
 - Unicidade fica em índice único. No caso de uso, trate com `IsUniqueViolation("<índice>")`.
-- Texto livre passa por `TextCleaning.IsStorable` no validator (NET-31).
+- Texto livre passa por `TextCleaning.IsStorable` no validator (NET-31), e o limite é `MaximumCharacters`, não `MaximumLength`: um emoji vale 1, como no banco e no painel.
 
 ## Migrações EF
 

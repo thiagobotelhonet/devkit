@@ -67,6 +67,36 @@ describe("proxyToApi", () => {
     )
   })
 
+  it.each([
+    ["sem dizer nada", undefined],
+    ["pedindo para guardar", "public, max-age=3600"],
+  ])(
+    "a resposta da API %s não fica guardada no navegador",
+    async (_, cacheControl) => {
+      configureAuth()
+      const session = await signedInSession()
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () =>
+          Response.json(
+            { items: [{ userName: "Ana Lima" }] },
+            { headers: cacheControl ? { "cache-control": cacheControl } : {} }
+          )
+        )
+      )
+
+      const response = await proxyToApi(
+        new Request("http://app.test/api/v1/identity/users", {
+          headers: { cookie: `devkit-produto-session=${session.id}` },
+        }),
+        "v1/identity/users"
+      )
+
+      expect(response.status).toBe(200)
+      expect(response.headers.get("cache-control")).toBe("no-store")
+    }
+  )
+
   it("sem sessão, responde 401 pedindo o login e não chama a API", async () => {
     configureAuth()
     const fetchApi = vi.fn()

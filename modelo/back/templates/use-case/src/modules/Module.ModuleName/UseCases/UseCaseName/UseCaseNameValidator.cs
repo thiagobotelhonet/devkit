@@ -19,7 +19,7 @@ internal sealed class UseCaseNameValidator : AbstractValidator<UseCaseNameReques
     public UseCaseNameValidator() =>
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage(ValidationMessages.Required)
-            .MaximumLength(NameMaxLength).WithMessage(ValidationMessages.MaximumLength)
+            .MaximumCharacters(NameMaxLength).WithMessage(ValidationMessages.MaximumLength)
             .Must(Storable).WithMessage(ValidationMessages.InvalidCharacters);
 
     // Texto livre gravado passa por TextCleaning.IsStorable (NET-31); nulo fica com o NotEmpty, que já recusa.

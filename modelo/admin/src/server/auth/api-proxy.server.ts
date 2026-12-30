@@ -170,9 +170,12 @@ function neverLeft(error: unknown) {
 }
 
 function answer(upstream: Response) {
+  const headers = forwardedResponseHeaders(upstream.headers)
+  /* O navegador não guarda o dado de quem entrou: guardado, ele continuaria lá depois de sair. */
+  headers.set("cache-control", "no-store")
   return new Response(upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
-    headers: forwardedResponseHeaders(upstream.headers),
+    headers,
   })
 }

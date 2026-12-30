@@ -107,7 +107,8 @@ test('nome à sombra: tipo do .NET, de pacote ou da API, de primeiro nível', ()
 });
 
 test('categoria da trilha: os membros do enum', () => {
-  assert.deepEqual(auditCategoriesOf(text(PATHS.auditCategories)), ['Users', 'Security']);
+  // Cada módulo novo acrescenta a sua categoria: aqui só importa ler as que já vinham.
+  assert.deepEqual(auditCategoriesOf(text(PATHS.auditCategories)).slice(0, 2), ['Users', 'Security']);
   assert.deepEqual(auditCategoriesOf('public enum AuditActionCategory\r\n{\r\n    Users = 1,\r\n    Billing\r\n}\r\n'), ['Users', 'Billing']);
   assert.deepEqual(auditCategoriesOf('class X {}'), []);
 });
