@@ -14,13 +14,15 @@ A lista do que construir, na ordem, em `tarefas.md`. É por ela que outra sessã
 2. **Escreva** uma tarefa por linha:
 
    ```
-   - [ ] T01 [técnica] Criar a coluna "cancelado em"
+   - [ ] T01 [técnica] Coluna "cancelado em", rota de cancelar ainda sem a regra e contrato do painel
    - [ ] T02 RN-PED-01 Cancelar dentro do prazo pela API + teste (depois de T01)
-   - [ ] T03 [P] RN-PED-01 Botão Cancelar na tela do pedido + teste (depois de T02)
+   - [ ] T03 RN-PED-01 Botão Cancelar na tela do pedido + teste (depois de T01)
+   - [ ] T04 RN-PED-01 Cancelar no navegador + teste (depois de T02, T03)
    ```
 
    - Cada tarefa termina com o sistema funcionando e vira um commit. A que não cabe numa frase são duas.
    - Tarefa que mexe com regra tem o código dela e `+ teste`. As outras levam `[técnica]`.
+   - **API e tela andam ao mesmo tempo.** A primeira tarefa deixa prontos o módulo, as rotas com os formatos de pedido e resposta, ainda sem a regra, e o contrato do painel. Dali, tarefa da API só depende de tarefa da API, e tarefa da tela, só de tarefa da tela, que testa com a simulação. O teste no navegador fecha as duas frentes.
    - `[P]` só quando as vizinhas `[P]` não mexem nos mesmos arquivos.
    - Primeiro o que prova o risco maior do plano. Regra P1 antes de P2.
    - Só o que o plano pede. Arrumação de código alheio não entra.

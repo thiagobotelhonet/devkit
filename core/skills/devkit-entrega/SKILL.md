@@ -18,6 +18,7 @@ Do código pronto à PR aberta. Uma rodada de revisão, uma correção, uma olha
    | sensível | `/code-review high`, `/security-review` e `/devkit-qa` |
 
    Sem `--fix`: a correção é uma só, no passo 4. Nunca `ultra`, que é pago. Entrega sem tela não tem QA.
+   A `/security-review` precisa saber qual é a base no remoto: se ela reclamar de `origin/HEAD`, rode `git remote set-head origin -a`. Sem remoto, um subagente faz a mesma revisão, só leitura, sobre `git diff <base>...HEAD`.
 3. **Junte os achados** e confirme cada um no código. Defeito de verdade: corrige. Gosto ou melhoria fora do combinado: diga à pessoa em uma linha e não mexa.
 4. **Corrija de uma vez.** Cada defeito ganha primeiro o teste que o mostra e uma linha em `## Correções`. Rode a suíte inteira.
 5. **Olhe só o corrigido:** o diff da correção e o cenário do QA que falhou. Não recomece a revisão.

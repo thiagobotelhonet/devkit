@@ -9,9 +9,9 @@ argument-hint: "[códigos RN, para conferir fora de uma entrega]"
 O construído é o pedido? Uma passada, uma correção, uma nova olhada só no corrigido.
 
 1. `node .devkit/scripts/entrega.mjs marco conferencia inicio`.
-2. **O exato:** `entrega.mjs testes` mostra regra sem teste e teste apagado ou pulado; `licao.mjs para conferencia`, o que já escapou antes. Os testes que citam as regras passam.
+2. **O exato:** `entrega.mjs testes` mostra regra sem teste e teste apagado ou pulado; `licao.mjs para conferencia`, o que já escapou antes. Ponha a suíte inteira para rodar em segundo plano, as partes ao mesmo tempo, e siga: ela e a leitura andam juntas.
 3. **A leitura:** `entrega.mjs diff` grava o diff num arquivo. Chame o subagente `devkit-conferencia` com a pasta, os códigos e o caminho do diff, sem a sua opinião.
-4. **Confirme** cada achado no código. Falso, descarte dizendo por quê.
+4. **Confirme** cada achado no código, e o teste que falhou. Falso, descarte dizendo por quê.
 5. **Corrija tudo de uma vez.** Cada correção vira uma linha em `## Correções` (`C01`), com teste quando mexe com regra.
    - **NINGUÉM PEDIU** não se apaga sozinho: pergunte se fica (e vira regra) ou sai.
    - Achado que é dúvida de negócio vai para a pessoa.

@@ -19,7 +19,15 @@ argument-hint: "[T01 | descrição da correção pequena]"
 3. **Rode** os testes da parte mexida, com lint e tipos.
 4. **Marque** `[x]`, atualize o "Onde parei" (próximo passo, o que já tentou e não deu certo, o que está em aberto) e faça **um commit** com o código da tarefa na mensagem.
 
-Tarefas `[P]` vizinhas podem ir para subagentes ao mesmo tempo, cada um com seus arquivos.
+## Duas frentes
+
+Quando as tarefas da tela não dependem das da API, passe a frente da tela inteira para um subagente, em segundo plano, e faça a da API enquanto isso. Ele recebe os códigos das tarefas e das regras, a pasta da entrega e este combinado:
+
+- os passos acima, com um commit por tarefa, só dos arquivos dela: `git add <caminhos>` e `git commit -m "..." -- <caminhos>`;
+- não mexe na pasta da outra frente nem no `tarefas.md`: quem marca as prontas é você, pelos commits;
+- dúvida de negócio ou rota que não serve volta para você, com o que ele já fez.
+
+Tarefas `[P]` vizinhas também podem ir para subagentes, cada um com seus arquivos.
 
 ## Sempre
 
@@ -31,7 +39,7 @@ Tarefas `[P]` vizinhas podem ir para subagentes ao mesmo tempo, cada um com seus
 
 ## No fim
 
-Rode a suíte inteira uma vez, em paralelo onde der, `entrega.mjs marco implementacao fim`, e siga para a `/devkit-conferencia`.
+`entrega.mjs marco implementacao fim`, e siga para a `/devkit-conferencia`, que roda a suíte inteira enquanto o código é lido.
 
 ## Correção pequena
 
