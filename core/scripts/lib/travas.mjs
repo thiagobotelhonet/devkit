@@ -1,11 +1,13 @@
-// As duas travas do devkit. A do código: sem plano e tarefas aprovados pela pessoa, o código não muda. A da PR: sem o ok
-// da pessoa para este commit, a PR não abre. Os hooks do Claude Code e o hook do git usam as mesmas funções.
+// As travas do devkit. A do código: sem plano e tarefas aprovados pela pessoa, o código não muda. A da PR: sem o ok da
+// pessoa para este commit, a PR não abre. A do segredo: senha, chave e token não entram no git. Os hooks do Claude Code e o
+// hook do git usam as mesmas funções.
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { aprovada, impressaoDe, lerLivro } from './aprovacoes.mjs';
 import { ehCodigo, entregaAtual, medir } from './entrega.mjs';
 import { CAMINHOS, git } from './projeto.mjs';
 import { lerRegras } from './regras.mjs';
+import { MARCA, segredosNoCommit } from './segredos.mjs';
 
 export function podeCodar(raiz, config) {
   const entrega = entregaAtual(raiz);
@@ -42,6 +44,8 @@ export function podeAbrirPr(raiz) {
 export function conferirCommit(raiz, config) {
   const nomes = (git(raiz, ['-c', 'core.quotepath=false', 'diff', '--cached', '--name-only']) ?? '').split('\n').filter(Boolean);
   const problemas = [];
+  const segredos = segredosNoCommit(raiz, nomes);
+  if (segredos.length) problemas.push(...segredos, `Senha, chave e token não entram no git, nem para tirar depois: ficam no .env ou num arquivo montado. Tire do commit e, se o valor já foi para fora da máquina, troque. Não é segredo? Escreva "${MARCA} <motivo>" num comentário na mesma linha.`);
   if (nomes.some((n) => ehCodigo(config, n))) {
     const pode = podeCodar(raiz, config);
     if (!pode.ok) problemas.push(pode.motivo);
