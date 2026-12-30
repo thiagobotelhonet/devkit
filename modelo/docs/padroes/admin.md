@@ -23,7 +23,7 @@ Dentro do módulo:
 | `api/<assunto>.services.ts` | as chamadas à API |
 | `api/<assunto>.queries.ts` | as chaves e as consultas |
 | `api/<assunto>.mutations.ts` | as gravações |
-| `types/<assunto>.schemas.ts` | os esquemas Zod da API, do formulário e do endereço |
+| `types/<assunto>.schemas.ts` | os esquemas Zod da API, do formulário e do endereço. Campo vazio da API vem `null`: `.nullable()` |
 | `components/<assunto>-*.tsx` | as peças da tela |
 | `tests/` | os testes |
 
@@ -244,7 +244,7 @@ pnpm test
 pnpm verify           # check, contraste, tipos, testes e build
 ```
 
-Sem o `pnpm` na máquina, use `corepack pnpm`. Para subir tudo de uma vez, da raiz: `node scripts/ambiente.mjs subir`.
+Sem o `pnpm` na máquina, use `corepack pnpm`. Para subir tudo de uma vez, da raiz: `node scripts/ambiente.mjs subir`. Com `--compilado`, o painel sobe como vai para produção, com os cabeçalhos de segurança.
 
 ## Não faça
 

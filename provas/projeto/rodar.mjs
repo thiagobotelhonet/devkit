@@ -64,6 +64,8 @@ async function noNavegador() {
   if (!pronto) return;
   await script('login de ponta a ponta', 'smoke-oidc.mjs', '--web');
   await passo('testes no navegador', 'corepack', ['pnpm', 'test'], { pasta: 'e2e', resumo: achado(/\d+ passed.*/) });
+  // O painel de desenvolvimento não manda os cabeçalhos de segurança: os mesmos testes, agora no que vai para produção.
+  if (await script('painel compilado no ar', 'ambiente.mjs', 'subir', '--compilado')) await passo('testes no navegador, painel compilado', 'corepack', ['pnpm', 'test'], { pasta: 'e2e', resumo: achado(/\d+ passed.*/) });
 }
 
 await Promise.all([

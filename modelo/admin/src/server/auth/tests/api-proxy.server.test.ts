@@ -134,6 +134,55 @@ describe("proxyToApi", () => {
     expect(fetchApi).not.toHaveBeenCalled()
   })
 
+  describe("tamanho do envio", () => {
+    async function send(bytes: number, chunked: boolean) {
+      configureAuth()
+      const session = await signedInSession()
+      const fetchApi = vi.fn(async () => new Response(null, { status: 204 }))
+      vi.stubGlobal("fetch", fetchApi)
+      const body = new Uint8Array(bytes)
+      const response = await proxyToApi(
+        new Request("http://app.test/api/v1/identity/users", {
+          method: "POST",
+          headers: {
+            cookie: `devkit-produto-session=${session.id}`,
+            origin: "http://app.test",
+            ...(!chunked && { "content-length": String(bytes) }),
+          },
+          // Em partes, o tamanho não vem declarado: só a contagem segura.
+          body: chunked ? new Blob([body]).stream() : body,
+          duplex: "half",
+        } as RequestInit),
+        "v1/identity/users"
+      )
+      return { response, fetchApi }
+    }
+
+    it.each([false, true])(
+      "acima de 1 MB, recusa sem chamar a API (em partes: %s)",
+      async (chunked) => {
+        const { response, fetchApi } = await send(1024 * 1024 + 1, chunked)
+
+        expect(response.status).toBe(413)
+        expect((await response.json()).detail).toBe(
+          "O que você enviou passa do limite de 1 MB."
+        )
+        expect(fetchApi).not.toHaveBeenCalled()
+      }
+    )
+
+    it.each([false, true])(
+      "com 1 MB exato, leva tudo à API (em partes: %s)",
+      async (chunked) => {
+        const { response, fetchApi } = await send(1024 * 1024, chunked)
+
+        expect(response.status).toBe(204)
+        const [, init] = fetchApi.mock.calls[0] as unknown as [URL, RequestInit]
+        expect((init.body as ArrayBuffer).byteLength).toBe(1024 * 1024)
+      }
+    )
+  })
+
   it("leva à API o endereço de quem chamou, lido no servidor", async () => {
     configureAuth()
     const session = await signedInSession()

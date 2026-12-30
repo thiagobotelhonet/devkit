@@ -20,6 +20,7 @@ Um comando sobe tudo e mostra os endereços. A primeira vez baixa as imagens e l
 
 | Comando | O que faz |
 |---|---|
+| `node scripts/ambiente.mjs subir --compilado` | troca o painel pelo compilado, igual ao que vai para produção |
 | `node scripts/ambiente.mjs estado` | diz o que está no ar e os endereços |
 | `node scripts/ambiente.mjs parar` | para tudo; os dados ficam |
 | `node scripts/ambiente.mjs apagar --sim` | apaga o banco e os segredos locais |

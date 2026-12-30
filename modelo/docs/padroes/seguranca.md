@@ -25,6 +25,7 @@ Leia só o que a mudança toca:
 **Já vem pronto**
 
 - Toda rota de módulo exige login (`MapModuleGroup`) e todo caso de uso exige uma policy, que nasce negando. Sem policy, a API não sobe.
+- Rota que não declara nada exige login, e `AnonymousRoutesTests` guarda a lista fechada das que atendem sem ele.
 - Conta desativada ou perfil retirado deixa de valer na chamada seguinte ou no próximo token, de até 5 minutos.
 - O servidor do front recusa gravação vinda de outro site e só repassa chamada para `/api/`.
 - Limite de chamadas por pessoa e por endereço (`RateLimits`).
@@ -34,12 +35,12 @@ Leia só o que a mudança toca:
 - Confira na policy o perfil **e** o dono do registro (SAP-14). O id que chega na rota não prova nada.
 - Registro de outra pessoa responde como se não existisse: 404, sem dizer que existe.
 - Lista, contagem, busca e exportação passam pelo mesmo filtro do detalhe.
-- Rota fora do grupo do módulo leva `RequireAuthorization` escrito na mão. Rota sem login só com o motivo no plano e outra proteção no lugar, como a assinatura do webhook.
+- Rota sem login só com o motivo no plano, outra proteção no lugar, como a assinatura do webhook, e a linha dela em `AnonymousRoutesTests`.
 - A API só chama endereço que está na configuração. Se a regra pedir endereço informado pela pessoa, o plano diz a lista de destinos aceitos.
 
 **Nunca:** esconder o botão e parar aí (SEG-03); receber tenant, dono ou perfil no corpo da chamada.
 
-**Prova:** toda policy tem teste do que permite e do que nega (TAP-06), e teste de integração com o id de outra pessoa. Exemplos: `PlatformAccessTests`, `TenantIsolationTests`.
+**Prova:** toda policy tem teste do que permite e do que nega (TAP-06), e teste de integração com o id de outra pessoa. Exemplos: `PlatformAccessTests`, `AnonymousRoutesTests`, `TenantIsolationTests`.
 
 ## A02 · Configuração
 
@@ -49,6 +50,8 @@ Leia só o que a mudança toca:
 
 - Fora de desenvolvimento, a API não sobe com login sem HTTPS, origem de CORS aberta, erro detalhado do banco ou usuário de banco que ignora a RLS.
 - A documentação da API só existe em desenvolvimento. A API manda `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` e, fora de desenvolvimento, HSTS.
+- O painel compilado manda os mesmos e uma `Content-Security-Policy` fechada (`admin/src/server/security/`): nenhum site o abre dentro de outra página, e ele só fala com o próprio endereço. O de desenvolvimento não manda, por causa do Vite.
+- O commit é barrado quando leva `.env`, chave ou algo com cara de senha.
 - As senhas do ambiente local são sorteadas na primeira subida, e as portas só abrem em `127.0.0.1`.
 - As imagens da API e do painel rodam sem administrador. No ambiente local, o disco da API é só de leitura.
 
@@ -56,11 +59,12 @@ Leia só o que a mudança toca:
 
 - Configuração nova é validada na subida, com `ValidateOnStart`. Valor perigoso derruba a API com a mensagem do que corrigir, sem mostrar o valor.
 - O padrão no `appsettings.json` é o seguro. O que afrouxa fica no `appsettings.Development.json`.
-- Segredo vem de arquivo montado ou do `.env`, nunca do repositório.
+- Segredo vem de arquivo montado ou do `.env`, nunca do repositório. O que já foi para fora da máquina não se apaga: troca-se.
+- Imagem, fonte ou chamada para outro endereço no painel: o navegador barra. O plano diz o motivo, e o endereço entra em `contentSecurityPolicy`, um por um.
 
 **Nunca:** `Cors` com `*`; `AllowedHosts` com `*`; porta de banco publicada para fora; segredo em variável `VITE_`.
 
-**Prova:** teste de que a configuração errada não sobe. Exemplos: `OidcConfigurationTests`, `ConnectionStringGuardTests`, `DatabaseRoleCheckTests`, `Production_does_not_publish_documentation_or_allow_arbitrary_cors`.
+**Prova:** teste de que a configuração errada não sobe, e os testes do `e2e` com `node scripts/ambiente.mjs subir --compilado` quando mudar cabeçalho, script ou endereço de fora. Exemplos: `OidcConfigurationTests`, `ConnectionStringGuardTests`, `DatabaseRoleCheckTests`, `Production_does_not_publish_documentation_or_allow_arbitrary_cors`.
 
 ## A03 · Dependências
 
@@ -113,7 +117,7 @@ Leia só o que a mudança toca:
 **Já vem pronto**
 
 - O EF manda valor como parâmetro. SQL montado com texto é erro de compilação em `back/src` (NET-65).
-- O React escreve texto como texto, e HTML cru reprova no `pnpm check`.
+- O React escreve texto como texto, e HTML cru reprova no `pnpm check`. Script que não é do painel não roda: cada visita tem um código, e só o script com ele vale.
 - O HTML do e-mail sai escapado, e quebra de linha não passa para o assunto.
 - `TextCleaning.IsStorable` recusa caractere de controle.
 
@@ -211,7 +215,7 @@ Função que envia e-mail, gera arquivo ou custa caro tem limite próprio (EXT-1
 
 - Uma exceção não prevista vira resposta padrão com `traceId`, sem detalhe técnico (`GlobalExceptionHandler`).
 - Dados, eventos e recibo entram juntos ou não entram. Gravação sem confirmação avisa a pessoa para conferir, em vez de repetir.
-- Corpo de até 1 MB, prazo no banco, na trava e na chamada à API, e nova tentativa com limite.
+- Corpo de até 1 MB, na API e no servidor do painel, prazo no banco, na trava e na chamada à API, e nova tentativa com limite.
 
 **Ao criar**
 
@@ -229,7 +233,8 @@ Função que envia e-mail, gera arquivo ou custa caro tem limite próprio (EXT-1
 O projeto nasce pronto para a máquina de quem desenvolve. Isto se resolve na primeira publicação, no plano dela:
 
 - HTTPS na frente do painel, da API e do Keycloak, com `ReverseProxy:KnownProxies` e `TRUSTED_PROXY_IP` preenchidos.
-- Cabeçalhos de segurança no painel. O servidor do front ainda **não** manda `Content-Security-Policy`, `frame-ancestors`, `nosniff` nem HSTS.
+- `APP_ORIGIN` com `https://`: é o que liga o HSTS e o cookie `Secure` no painel.
+- Os testes do `e2e` no painel compilado: `node scripts/ambiente.mjs subir --compilado`.
 - Keycloak em modo de produção, sem a conta `bootstrap-admin`. O `compose.yaml` é só para desenvolvimento.
 - Conexão com o banco cifrada (`SSL Mode=VerifyFull`) quando ele fica em outra máquina.
 - Para onde vão os logs, por quanto tempo, quem recebe o alerta e o que faz. Hoje **não** há alerta nenhum.
