@@ -19,7 +19,7 @@ O formato e um exemplo pronto estão em [modelo.md](modelo.md). Leia antes de es
 3. **Escreva** em Rascunho. O código sai de `node .devkit/scripts/mapa.mjs proximo <PREFIXO>`. Para os casos de borda, use [casos-por-tipo.md](casos-por-tipo.md) no tipo da regra.
 4. **Cérebro.** Com as regras gravadas, rode `node .devkit/scripts/mapa.mjs vizinhas <códigos>` e chame o subagente `devkit-cerebro` com os códigos, o documento e esse resultado, sem contar a sua opinião. Trate o que voltar:
    - **Conflito** e **impedimento** entram em `## Em aberto` e seguram a validação até a pessoa decidir.
-   - **Lacuna** vira pergunta, com a sua recomendação. A que a pessoa não responder agora entra em `## Em aberto`.
+   - **Lacuna** marcada `PERGUNTAR` vira pergunta, uma por vez, com a sua recomendação. As `ÓBVIA` vão juntas numa lista curta, para um sim só. A que ficar sem resposta entra em `## Em aberto`.
    - **Ligação que falta** você acrescenta.
    - Achado sem caso concreto você descarta e diz por quê.
 

@@ -26,11 +26,12 @@ export function montarPagina({ produto, base, ligacoes, nasceu, problemas }) {
 @media(prefers-color-scheme:dark){:root{--fundo:#11151b;--cartao:#1a2029;--texto:#e7ebf1;--apoio:#9aa6b5;--linha:#2e3744;--ok:#5fcf95;--rascunho:#e5b04f;--fora:#7f8b9a;--alerta:#ff8a80;--foco:#7fabff}}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.5 system-ui,sans-serif}
 header{padding:20px 24px 8px}h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:var(--apoio)}
-.barra{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px}
+.legenda{display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:var(--apoio);font-size:13px}.legenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--cor)}
+.barra{display:flex;gap:8px 20px;flex-wrap:wrap;padding:12px 24px}
 input{font:inherit;padding:8px 12px;border:1px solid var(--linha);border-radius:8px;background:var(--cartao);color:var(--texto);min-width:min(320px,100%)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:0 24px 40px;align-items:start}
 #mapa{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:36px 56px;align-items:start}
-#fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}
 #fios path{fill:none;stroke:var(--apoio);stroke-width:1.2;opacity:.28}#fios path.aceso{stroke:var(--foco);stroke-width:2;opacity:1}#fios path.apagado{opacity:.06}
 .documento{background:var(--cartao);border:1px solid var(--linha);border-radius:12px;padding:12px;position:relative}
 .documento h2{font-size:14px;margin:0 0 8px}
@@ -44,7 +45,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monos
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none;order:-1}#fios{display:none}}
 </style>
 <header><h1>Mapa das regras</h1><p id="resumo"></p></header>
-<div class="barra"><input id="busca" type="search" placeholder="Buscar por código ou texto" aria-label="Buscar regra"></div>
+<div class="barra"><input id="busca" type="search" placeholder="Buscar por código ou texto" aria-label="Buscar regra"><div class="legenda"><span style="--cor:var(--ok)">Validada</span><span style="--cor:var(--rascunho)">Rascunho</span><span style="--cor:var(--fora)">Descontinuada</span></div></div>
 <main><div id="mapa"><svg id="fios" aria-hidden="true"></svg></div><aside id="painel" aria-live="polite"></aside></main>
 <script type="application/json" id="dados">${json}</script>
 <script>
@@ -114,6 +115,7 @@ function escolher(id) {
     lista('Tarefas', r.tarefas.map((t) => (t.pronta ? '✓ ' : '○ ') + t.entrega + ' ' + t.tarefa + ': ' + t.titulo));
     lista('Testes', r.testes);
     painel.append(no('h3', 'Texto'), no('pre', r.texto));
+    if (matchMedia('(max-width:900px)').matches) painel.scrollIntoView({ block: 'start' });
   }
   linhas();
 }
@@ -124,7 +126,10 @@ document.getElementById('busca').oninput = (e) => {
   linhas();
 };
 addEventListener('resize', linhas);
-escolher(null);
+// mapa.html#RN-PED-01 abre já na regra.
+const doEndereco = () => { const id = decodeURIComponent(location.hash.slice(1)); escolher(botoes.has(id) ? id : null); };
+addEventListener('hashchange', doEndereco);
+doEndereco();
 </script>
 </html>
 `;

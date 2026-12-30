@@ -26,7 +26,7 @@ Os códigos das regras, o documento delas e o resultado do `mapa.mjs vizinhas` (
 
 **Lacuna:** um caso que vai acontecer e que nenhuma regra decide. Olhe: o limite exato e o vizinho dele; o vazio e o zero; quem não tem permissão; o registro que outra pessoa mudou ou excluiu no meio; o status de que não se sai; a ação desfeita; o que acontece com o que já existia; o que falta quando um serviço de fora não responde. Só entra a lacuna em que duas pessoas de boa-fé construiriam coisas diferentes.
 
-**Impedimento:** algo que não deixa a regra funcionar, mesmo bem escrita. Depende de regra que não existe, está em Rascunho ou Descontinuada; usa um dado que ninguém cadastra; precisa de um serviço, contrato ou autorização que o projeto não tem; pede o que a constitution proíbe; ou exige dado pessoal sem motivo declarado.
+**Impedimento:** algo que não deixa a regra funcionar, mesmo bem escrita. Depende de regra que ninguém escreveu ou que foi Descontinuada (estar em Rascunho não é impedimento: o script já cuida da ordem); usa um dado que ninguém cadastra; precisa de um serviço, contrato ou autorização que o projeto não tem; pede o que a constitution proíbe; ou exige dado pessoal sem motivo declarado.
 
 **Ligação que falta:** a regra trata do mesmo assunto de outra ou só funciona com ela, e não a cita.
 
@@ -38,10 +38,12 @@ Uma linha por achado, o mais grave primeiro, nada além disto:
 
 ```
 CONFLITO | RN-A-01 × RN-B-02 | caso em que colidem | "trecho de A" × "trecho de B" | recomendação
-LACUNA | RN-A-01 | o caso que ninguém decidiu | por que duas pessoas fariam diferente | recomendação
+LACUNA | RN-A-01 | o caso que ninguém decidiu | por que duas pessoas fariam diferente | recomendação | PERGUNTAR ou ÓBVIA
 IMPEDIMENTO | RN-A-01 | o que falta | onde vi | o que destrava
 LIGAÇÃO | RN-A-01 | Depende de RN-C-03 | por quê
 CONFERIDAS | <n> regras da entrada × <n> vizinhas lidas
 ```
+
+Na lacuna, `PERGUNTAR` é a que muda dinheiro, acesso, prazo ou dado da pessoa, ou que tem mais de uma saída razoável. `ÓBVIA` é a que quase todo sistema resolve como você recomendou.
 
 Não invente regra nem decida pela pessoa: a recomendação é sugestão. Na dúvida entre conflito e lacuna, é lacuna. Sem achado, devolva só a linha CONFERIDAS.
