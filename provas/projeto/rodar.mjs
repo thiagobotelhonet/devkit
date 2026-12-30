@@ -59,8 +59,11 @@ if (!(await cadastros())) {
   process.exit(1);
 }
 
-async function noNavegador() {
+// Os testes do back criam e apagam contêineres, e a cada um o Chrome vê a rede mudar e derruba o que está carregando
+// (ERR_NETWORK_CHANGED). O ambiente sobe junto com eles, mas o navegador só começa quando eles acabam.
+async function noNavegador(back) {
   const pronto = (await script('ambiente local no ar', 'ambiente.mjs', 'subir')) && (await passo('pacotes do e2e', 'corepack', ['pnpm', 'install', '--frozen-lockfile'], { pasta: 'e2e' }));
+  await back;
   if (!pronto) return;
   await script('login de ponta a ponta', 'smoke-oidc.mjs', '--web');
   await passo('testes no navegador', 'corepack', ['pnpm', 'test'], { pasta: 'e2e', resumo: achado(/\d+ passed.*/) });
@@ -68,10 +71,10 @@ async function noNavegador() {
   if (await script('painel compilado no ar', 'ambiente.mjs', 'subir', '--compilado')) await passo('testes no navegador, painel compilado', 'corepack', ['pnpm', 'test'], { pasta: 'e2e', resumo: achado(/\d+ passed.*/) });
 }
 
+const back = passo('testes do back', 'dotnet', ['test', solucao], { pasta: 'back', resumo: somaDotnet });
 await Promise.all([
-  passo('testes do back', 'dotnet', ['test', solucao], { pasta: 'back', resumo: somaDotnet }),
   passo('testes dos scripts', process.execPath, ['--test', 'scripts/tests/*.test.mjs'], { resumo: achado(/pass \d+/) }),
-  noNavegador(),
+  noNavegador(back),
 ]);
 await passo('nada mudou no git depois de tudo rodar', 'sh', ['-c', 'test -z "$(git status --porcelain)" || { git status --short; exit 1; }']);
 await script('ambiente parado', 'ambiente.mjs', 'parar');

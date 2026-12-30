@@ -23,6 +23,6 @@ Conferir, na pasta de cada um. Rode ao mesmo tempo o que não depende um do outr
 - `back`: `dotnet test DevkitProduto.slnx` (precisa do Docker, para o banco dos testes)
 - `admin`: `corepack pnpm verify`
 - `scripts`: `node --test "scripts/tests/*.test.mjs"`, da raiz
-- `e2e`: `node scripts/ambiente.mjs subir`, da raiz, e depois `corepack pnpm test` na pasta `e2e`
+- `e2e`: `node scripts/ambiente.mjs subir`, da raiz, e depois `corepack pnpm test` na pasta `e2e`. Este espera o `back` acabar: os contêineres dos testes da API derrubam as conexões do navegador (`ERR_NETWORK_CHANGED`)
 
 Mudou a rota, a resposta ou a entidade da API: `node scripts/api-sync.mjs`, com `--migration <Módulo> <Nome>` se mudou o banco. Segredo local fica no `.env`, que não vai para o git nem para a conversa.
