@@ -13,7 +13,7 @@ Acha a contradição no papel, onde custa minutos, e não no código. Só lê.
 3. **Trate o que voltar.** Abra o trecho de cada achado e veja se ele se sustenta. O que não se sustentar, descarte dizendo por quê.
    - CRÍTICO impede a aprovação. Se a correção cabe nas tarefas, corrija. Se mexe no plano aprovado ou numa regra, leve à pessoa.
    - MENOR você corrige junto, se for barato, ou só relata.
-4. Se corrigiu algo, rode os scripts de novo. O subagente roda uma vez: chame de novo só se um CRÍTICO mudou o plano.
+4. Se corrigiu algo, rode os scripts de novo. O subagente roda uma vez: chame de novo só se um CRÍTICO mudou o plano, e no máximo uma vez. O que ainda sobrar vai para a pessoa, com a sua recomendação.
 5. Diga em uma linha: "Análise: N críticos (resolvidos), N menores."
 
 Chamada avulsa: pare no relatório e não corrija nada sem pedido.
