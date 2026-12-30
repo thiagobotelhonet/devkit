@@ -1,6 +1,9 @@
 import { HTTPError } from "ky"
 import { z } from "zod"
 
+/* A API recusou a gravação porque a conta de quem age deixou de valer enquanto ela esperava. */
+export const resourceDeniedCode = "Authorization.ResourceDenied"
+
 export type ApiProblem = {
   status: number
   /* Motivo estável: decida por ele, nunca pelos textos. */

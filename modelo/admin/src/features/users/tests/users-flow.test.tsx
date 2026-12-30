@@ -170,7 +170,7 @@ it("erro da API aparece no diálogo, que continua aberto e deixa tentar de novo"
   expect(confirm).toBeEnabled()
 })
 
-it("403 Authorization.ResourceDenied explica que nada foi gravado", async () => {
+it("RN-UP-48 · quem é desativado durante a gravação lê o motivo na janela, que continua aberta", async () => {
   const { user } = await openUsers()
   deactivateMockAdministrator()
 
@@ -186,6 +186,10 @@ it("403 Authorization.ResourceDenied explica que nada foi gravado", async () => 
   expect(
     within(dialog).queryByText("Acesso ao recurso não autorizado.")
   ).not.toBeInTheDocument()
+  /* Recarregar a lista aqui responderia 401 e tiraria a pessoa da tela antes de ela ler. */
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  expect(dialog).toBeInTheDocument()
+  expect(dialog).toHaveTextContent(resourceDeniedMessage)
 })
 
 it("encerrar sessões pede confirmação e grava revokeTokens", async () => {

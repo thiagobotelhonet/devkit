@@ -107,7 +107,7 @@ export function deactivateMockAdministrator() {
   )
 }
 
-const isAdministratorActive = () =>
+export const isAdministratorActive = () =>
   users.some((user) => user.id === mockUser.id && user.isActive)
 
 const resourceDenied = () =>
@@ -115,6 +115,14 @@ const resourceDenied = () =>
     title: "Acesso negado",
     code: "Authorization.ResourceDenied",
     detail: "Acesso ao recurso não autorizado.",
+  })
+
+/* Fora da gravação, a API nem reconhece a conta desativada: a resposta é esta, em qualquer leitura. */
+export const notActiveAccount = () =>
+  problem(401, {
+    title: "Conta sem acesso.",
+    code: "Identity.LocalAccountNotActive",
+    detail: "A conta não tem acesso ativo.",
   })
 
 const invalidRequest = () =>
@@ -191,6 +199,7 @@ async function jsonBody(request: Request) {
 export const identityUsersHandlers = [
   http.get(apiUrl("identity/users"), ({ request }) => {
     if (!hasMockSession()) return unauthorized()
+    if (!isAdministratorActive()) return notActiveAccount()
     const paging = pagingOf(new URL(request.url))
     if (!paging) return invalidRequest()
     const { page, pageSize } = paging

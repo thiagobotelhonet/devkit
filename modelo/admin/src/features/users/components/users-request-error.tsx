@@ -1,4 +1,4 @@
-import { readApiProblem } from "@/shared/api/api-problem"
+import { readApiProblem, resourceDeniedCode } from "@/shared/api/api-problem"
 import { RequestError } from "@/shared/components/request-error"
 
 /*
@@ -11,7 +11,7 @@ export const resourceDeniedMessage =
 
 /* Só as gravações de usuários usam este alerta: a falha do servidor mostra a mensagem de ação. */
 export function UsersRequestError({ error }: { error: unknown }) {
-  const denied = readApiProblem(error)?.code === "Authorization.ResourceDenied"
+  const denied = readApiProblem(error)?.code === resourceDeniedCode
   return (
     <RequestError
       error={error}
