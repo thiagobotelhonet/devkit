@@ -22,7 +22,7 @@ function pasta(t) {
 
 test('cria o projeto com o nome trocado em tudo, o devkit instalado e um commit só', (t) => {
   const destino = pasta(t);
-  const r = novo(destino, { produto: 'Gestão de Frotas', pacotes: false });
+  const r = novo(destino, { produto: 'Gestão de Frotas', artigo: 'a', pacotes: false });
   const ler = (c) => readFileSync(join(destino, c), 'utf8');
   assert.deepEqual(r.avisos, []);
   assert.equal(r.commit, true);
@@ -35,12 +35,20 @@ test('cria o projeto com o nome trocado em tudo, o devkit instalado e um commit 
   for (const a of ['back/GestaoDeFrotas.slnx', '.gitignore', 'admin/.gitignore', '.claude/skills/devkit-regras/SKILL.md', '.devkit/config.json', 'docs/constitution.md', 'docs/regras/autenticacao.md', 'docs/padroes/back.md']) assert.ok(arquivos.includes(a), a);
   assert.match(ler('CLAUDE.md'), /^# Gestão de Frotas[\s\S]*## Como se trabalha aqui/);
   assert.match(ler('docs/design/identidade.md'), /paleta neutra/);
+  assert.throws(() => git(destino, 'grep', '-inE', '(^|[^[:alpha:]])(ao|pelo|do|no|o) Gestão de Frotas'), 'artigo masculino antes de nome feminino');
   assert.match(ler('scripts/lib/ports.mjs'), new RegExp(`^export const PORT_BASE = ${r.base};$`, 'm'));
   assert.equal(JSON.parse(ler('.claude/launch.json')).configurations[0].port, r.base);
   // Os documentos que nascem no projeto passam na conferência do próprio devkit.
   const mapa = JSON.parse(execFileSync(process.execPath, ['.devkit/scripts/mapa.mjs', 'checar'], { cwd: destino, encoding: 'utf8' }));
   assert.deepEqual(mapa.problemas, []);
   execFileSync(process.execPath, ['--test', 'scripts/tests/*.test.mjs'], { cwd: destino, stdio: 'ignore', env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
+});
+
+test('nome feminino leva o artigo certo nos textos', () => {
+  const nomes = nomesDoProduto('Loja Sul');
+  assert.equal(trocarNome('Sem acesso ao Devkit Produto. O Devkit Produto caiu; saia do Devkit Produto. Ele vê o DevkitProduto.', nomes, 'a'), 'Sem acesso à Loja Sul. A Loja Sul caiu; saia da Loja Sul. Ele vê o LojaSul.');
+  assert.equal(trocarNome('Sem acesso ao {appConfig.name}', nomes, 'a'), 'Sem acesso à {appConfig.name}');
+  assert.equal(trocarNome('Sem acesso ao Devkit Produto', nomes), 'Sem acesso ao Loja Sul');
 });
 
 test('recusa pasta com coisa dentro, pasta do devkit e nome que não serve', (t) => {
@@ -52,6 +60,7 @@ test('recusa pasta com coisa dentro, pasta do devkit e nome que não serve', (t)
   assert.throws(() => novo(join(MODELO, '..', 'x'), { produto: 'Loja' }), /fora da pasta do devkit/);
   for (const ruim of ['', '9 Vidas', 'X', 'Loja/Sul', 'Keycloak', 'Devkit Produto', 'a'.repeat(41)]) assert.throws(() => nomesDoProduto(ruim), /--produto/, ruim);
   assert.throws(() => novo(join(destino, 'b'), { produto: 'Loja', portaBase: 24050 }), /--portas/);
+  assert.throws(() => novo(join(destino, 'b'), { produto: 'Loja', artigo: 'x' }), /--artigo/);
 });
 
 test('o nome vira as formas que cada lugar pede', () => {

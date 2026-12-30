@@ -25,8 +25,10 @@ Para aprovar, digite só `aprovado`. Texto, layout ou erro que não muda regra v
 ## Criar um projeto do zero
 
 ```
-node bin/devkit.mjs novo <pasta> --produto "Gestão de Pedidos"
+node bin/devkit.mjs novo <pasta> --produto "Gestão de Pedidos" --artigo a
 ```
+
+`--artigo a` é para nome feminino ("a Gestão de Pedidos"); sem ele, os textos dizem "o".
 
 Em poucos segundos sai um projeto que já roda: API em .NET 10, painel em React, PostgreSQL, login pelo Keycloak com senha nova por e-mail, tela de usuários, auditoria, testes, e o devkit instalado. Na pasta dele, `node scripts/ambiente.mjs subir` põe tudo no ar.
 

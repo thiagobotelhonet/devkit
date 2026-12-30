@@ -33,7 +33,12 @@ export function nomesDoProduto(produto) {
   return { exibido, slug, pascal, camel: pascal[0].toLowerCase() + pascal.slice(1), snake, constante: snake.toUpperCase(), junto: slug.replaceAll('-', '') };
 }
 
-export const trocarNome = (texto, nomes) => FORMAS.reduce((t, [forma, chave]) => t.replaceAll(forma, nomes[chave]), texto);
+// O modelo diz "o Devkit Produto". Para um nome feminino ("a Loja"), o artigo antes dele muda junto.
+const ARTIGO = /(?<!\p{L})(ao|pelo|do|no|o)(?=\s+(?:Devkit Produto|\{appConfig\.name\}))/giu;
+const FEMININO = { ao: 'à', pelo: 'pela', do: 'da', no: 'na', o: 'a' };
+const noFeminino = (texto) => texto.replace(ARTIGO, (a) => (a[0] === a[0].toUpperCase() ? FEMININO[a.toLowerCase()].replace(/^./, (l) => l.toUpperCase()) : FEMININO[a]));
+
+export const trocarNome = (texto, nomes, artigo = 'o') => FORMAS.reduce((t, [forma, chave]) => t.replaceAll(forma, nomes[chave]), artigo === 'a' ? noFeminino(texto) : texto);
 
 /** A base do bloco de 100 portas, de 20000 a 29900: a mesma para o mesmo nome, e quase sempre outra para outro nome. */
 export function baseDasPortas(slug) {
@@ -72,8 +77,9 @@ function conferirPasta(pasta) {
   if (sobra.length || (itens.length && !itens.includes('.git'))) throw new Error(`${pasta} não está vazia. Escolha uma pasta nova, ou o clone de um repositório que acabou de nascer.`);
 }
 
-export function novo(pasta, { produto, portaBase, pacotes = true, avisar = () => {} } = {}) {
+export function novo(pasta, { produto, artigo = 'o', portaBase, pacotes = true, avisar = () => {} } = {}) {
   const nomes = nomesDoProduto(produto);
+  if (!['o', 'a'].includes(artigo)) throw new Error('--artigo: o (o Portal) ou a (a Loja).');
   const destino = resolve(pasta);
   if (!relative(join(MODELO, '..'), destino).startsWith('..')) throw new Error('O projeto novo fica fora da pasta do devkit.');
   conferirPasta(destino);
@@ -91,7 +97,7 @@ export function novo(pasta, { produto, portaBase, pacotes = true, avisar = () =>
       writeFileSync(join(destino, rel), conteudo);
       continue;
     }
-    let texto = mudarPortas(trocarNome(conteudo.toString('utf8'), nomes), baseDoModelo, base);
+    let texto = mudarPortas(trocarNome(conteudo.toString('utf8'), nomes, artigo), baseDoModelo, base);
     if (rel === PORTAS) texto = texto.replace(LINHA_DA_BASE, `export const PORT_BASE = ${base};`);
     if (rel.endsWith('/kc.gen.tsx')) texto = refazerHash(texto);
     if (SOBRA.test(texto) || SOBRA.test(rel)) comSobra.push(rel);

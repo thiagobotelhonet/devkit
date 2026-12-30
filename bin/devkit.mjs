@@ -5,16 +5,17 @@ import { instalar } from '../src/instalar.mjs';
 import { novo } from '../src/novo.mjs';
 
 const USO = `Uso:
-  devkit novo <pasta> --produto "Nome" [--portas 24000]
+  devkit novo <pasta> --produto "Nome" [--artigo a] [--portas 24000]
     Cria um projeto do zero: API em .NET, admin em React, login, banco e o devkit.
+    --artigo a: para nome feminino, como "a Loja". Sem ele, os textos dizem "o Portal".
   devkit instalar [pasta] [--produto "Nome"]
     Põe o devkit num projeto que já existe, ou atualiza o que é do kit. O que é do projeto fica como está.`;
 
 function ler(args) {
   try {
-    const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { produto: { type: 'string' }, portas: { type: 'string' } } });
+    const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { produto: { type: 'string' }, portas: { type: 'string' }, artigo: { type: 'string' } } });
     const [comando, pasta, ...resto] = positionals;
-    const certo = comando === 'novo' ? pasta && values.produto : comando === 'instalar' && values.portas === undefined && values.produto !== '';
+    const certo = comando === 'novo' ? pasta && values.produto : comando === 'instalar' && values.portas === undefined && values.artigo === undefined && values.produto !== '';
     return certo && !resto.length ? { comando, pasta, ...values } : null;
   } catch {
     return null;
@@ -30,7 +31,7 @@ if (!pedido) {
   try {
     let avisos;
     if (pedido.comando === 'novo') {
-      const r = novo(pedido.pasta, { produto: pedido.produto, portaBase: pedido.portas === undefined ? undefined : Number(pedido.portas), avisar: dizer });
+      const r = novo(pedido.pasta, { produto: pedido.produto, artigo: pedido.artigo, portaBase: pedido.portas === undefined ? undefined : Number(pedido.portas), avisar: dizer });
       avisos = r.avisos;
       dizer(`Projeto ${r.nomes.exibido} criado em ${r.destino}${r.commit ? ', com o primeiro commit' : ''}. Portas locais: ${r.base} a ${r.base + 99}.`);
       dizer('Suba o ambiente nessa pasta: node scripts/ambiente.mjs subir. Depois abra o Claude Code nela e comece pela /devkit-regras.');
