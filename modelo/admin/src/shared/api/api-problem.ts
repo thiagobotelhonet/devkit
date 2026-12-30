@@ -24,6 +24,8 @@ const problemBodySchema = z.object({
   code: optionalText,
   title: optionalText,
   detail: optionalText,
+  /* O campo que causou a recusa de uma regra, como o nome repetido. A mensagem dele é o `detail`. */
+  field: optionalText,
   traceId: optionalText,
   errors: z.record(z.string(), z.array(z.string())).nullish().catch(undefined),
 })
@@ -41,7 +43,10 @@ export function readApiProblem(error: unknown): ApiProblem | undefined {
     code: body.code,
     title: body.title,
     detail: body.detail,
-    fieldErrors: formFieldErrors(body.errors ?? {}),
+    fieldErrors: formFieldErrors({
+      ...(body.field && body.detail ? { [body.field]: [body.detail] } : {}),
+      ...body.errors,
+    }),
     traceId: body.traceId,
   })
 }

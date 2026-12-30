@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest"
 import { type AppConfirmation, AppConfirmDialog } from "./app-confirm-dialog"
 
 const confirmation: AppConfirmation = {
-  title: "Registrar o desligamento de Ana Souza da Eucatex S.A.?",
-  description: "O acesso à Eucatex S.A. termina agora.",
+  title: "Registrar o desligamento de Ana Souza da Loja Boa?",
+  description: "O acesso à Loja Boa termina agora.",
   confirmLabel: "Registrar desligamento",
   destructive: true,
   onConfirm: vi.fn(),

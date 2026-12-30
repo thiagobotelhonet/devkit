@@ -432,15 +432,17 @@ function skeletonIds(prefix: string, count: number) {
   return Array.from({ length: count }, (_, index) => `${prefix}-${index}`)
 }
 
-/* A primeira coluna é a principal (TAB-08); o bloco de busca só para a tabela que tem busca. */
+/* A primeira coluna é a principal (TAB-08); a busca e os filtros só para a tabela que os tem. */
 export function AppTableSkeleton({
   rows,
   columns,
   search = false,
+  filters = false,
 }: {
   rows: number
   columns: number
   search?: boolean
+  filters?: boolean
 }) {
   const columnIds = skeletonIds("coluna", columns)
 
@@ -449,7 +451,10 @@ export function AppTableSkeleton({
       <span className="sr-only">Carregando…</span>
       <AppTablePanel>
         <div className="flex items-center justify-between gap-2">
-          {search ? <Skeleton className="h-9.5 w-full max-w-sm" /> : <div />}
+          <div className="flex flex-1 items-center gap-2">
+            {search && <Skeleton className="h-9.5 w-full max-w-sm" />}
+            {filters && <Skeleton className="h-9.5 w-24 shrink-0" />}
+          </div>
           <Skeleton className="h-7 w-24" />
         </div>
 
@@ -497,12 +502,16 @@ export function AppTable<TData extends RowData>({
   columnLabels,
   emptyMessage,
   search,
+  filters,
   pagination,
 }: {
   table: AppTableInstance<TData>
   columnLabels: Record<string, string>
-  emptyMessage: string
+  /* Por que a lista está vazia e, quando há, a saída: um botão que limpa os filtros. */
+  emptyMessage: React.ReactNode
   search?: SearchOptions
+  /* Ao lado da busca, em geral um AppFilterPanel. */
+  filters?: React.ReactNode
   pagination?: { itemName?: string }
 }) {
   const rows = table.getRowModel().rows
@@ -511,7 +520,10 @@ export function AppTable<TData extends RowData>({
   return (
     <AppTablePanel>
       <div className="flex items-center justify-between gap-2">
-        {search ? <AppTableSearch {...search} /> : <div />}
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {search && <AppTableSearch {...search} />}
+          {filters}
+        </div>
         <AppTableColumnToggle table={table} columnLabels={columnLabels} />
       </div>
 

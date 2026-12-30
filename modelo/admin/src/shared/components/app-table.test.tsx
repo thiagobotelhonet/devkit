@@ -34,6 +34,33 @@ function SearchableTable({
   )
 }
 
+function EmptyTable() {
+  const table = useAppTable({ data: [], columns })
+
+  return (
+    <AppTable
+      table={table}
+      columnLabels={{ name: "Nome" }}
+      emptyMessage={
+        <>
+          Nada com estes filtros.
+          <button type="button">Limpar filtros</button>
+        </>
+      }
+      filters={<button type="button">Filtros</button>}
+    />
+  )
+}
+
+it("mostra os filtros ao lado da busca e diz como sair da lista vazia", () => {
+  render(<EmptyTable />)
+
+  expect(screen.getByRole("button", { name: "Filtros" })).toBeVisible()
+  expect(
+    screen.getByRole("cell", { name: /Nada com estes filtros/ })
+  ).toContainElement(screen.getByRole("button", { name: "Limpar filtros" }))
+})
+
 function searchBox() {
   return screen.getByLabelText<HTMLInputElement>("Buscar")
 }

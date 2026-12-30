@@ -35,7 +35,11 @@ function firstInvalidControl(formElement: HTMLFormElement) {
    suave. */
 export function focusFirstInvalidField() {
   /* Lido agora: o foco muda quando o campo o recebe. */
-  const formElement = document.activeElement?.closest("form")
+  focusInvalidFieldIn(document.activeElement?.closest("form"))
+}
+
+/* O mesmo, para a recusa que chega da API: até lá o foco pode ter saído do formulário, então ele vem dito. */
+export function focusInvalidFieldIn(formElement?: HTMLFormElement | null) {
   if (!formElement) return
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {

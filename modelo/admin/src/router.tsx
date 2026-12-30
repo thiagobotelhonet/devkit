@@ -29,6 +29,9 @@ declare module "@tanstack/react-router" {
     router: ReturnType<typeof getRouter>
   }
   interface StaticDataRouteOption {
+    /* O título da tela, no topo e na aba do navegador. */
     title?: string
+    /* O último passo do caminho, numa tela dentro de um item do menu: "Novo", "Editar". */
+    crumb?: string
   }
 }

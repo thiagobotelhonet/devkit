@@ -71,6 +71,20 @@ describe("readApiProblem", () => {
     })
   })
 
+  it("põe a recusa de uma regra no campo que a causou", async () => {
+    const error = await failedRequest(409, {
+      title: "Conflito",
+      status: 409,
+      code: "Identity.AlreadyLinked",
+      detail: "Identidade já vinculada.",
+      field: "subject",
+    })
+
+    expect(readApiProblem(error)?.fieldErrors).toEqual({
+      subject: ["Identidade já vinculada."],
+    })
+  })
+
   it("guarda o código de rastreio que a API devolveu no corpo", async () => {
     const error = await failedRequest(500, {
       title: "Erro interno",

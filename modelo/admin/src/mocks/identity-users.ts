@@ -1,6 +1,12 @@
 import { HttpResponse, http } from "msw"
 import { hasMockSession } from "./auth-client"
 import { apiUrl, problem, unauthorized } from "./problem"
+import {
+  invalidRequest,
+  jsonBody,
+  pagingOf,
+  validationProblem,
+} from "./requests"
 
 /* O administrador simulado que entrou (o handlers.ts responde o /me com ele). */
 export const mockUser = {
@@ -125,32 +131,6 @@ export const notActiveAccount = () =>
     detail: "A conta não tem acesso ativo.",
   })
 
-const invalidRequest = () =>
-  problem(400, { title: "Requisição inválida", code: "InvalidRequest" })
-
-const maximumPageSize = 100
-const maximumInt32 = 2_147_483_647
-
-/*
- * Como o PagedRequest da API: página abaixo de 1 vira 1; tamanho abaixo de 1 vira 20, acima de 100 vira 100. Valor que
- * não cabe num int32 não é lido e volta 400 InvalidRequest.
- */
-function pagingOf(url: URL) {
-  const read = (name: string, fallback: number) => {
-    const value = url.searchParams.get(name)
-    return value === null ? fallback : Number(value)
-  }
-  const page = read("page", 1)
-  const pageSize = read("pageSize", 20)
-  const isInt32 = (value: number) =>
-    Number.isInteger(value) && Math.abs(value) <= maximumInt32
-  if (!isInt32(page) || !isInt32(pageSize)) return undefined
-  return {
-    page: Math.max(page, 1),
-    pageSize: pageSize < 1 ? 20 : Math.min(pageSize, maximumPageSize),
-  }
-}
-
 const required = (field: string) => `O campo ${field} é obrigatório.`
 const tooLong = (field: string, max: number) =>
   `O campo ${field} deve ter no máximo ${max} caracteres.`
@@ -188,14 +168,6 @@ function registrationErrors(body: Record<string, unknown>) {
   return errors
 }
 
-const validationProblem = (errors: Record<string, string[]>) =>
-  problem(400, { title: "Requisição inválida", code: "Validation", errors })
-
-async function jsonBody(request: Request) {
-  const body: unknown = await request.json().catch(() => undefined)
-  return body instanceof Object ? (body as Record<string, unknown>) : {}
-}
-
 export const identityUsersHandlers = [
   http.get(apiUrl("identity/users"), ({ request }) => {
     if (!hasMockSession()) return unauthorized()
@@ -225,6 +197,7 @@ export const identityUsersHandlers = [
         title: "Conflito",
         code: "Identity.AlreadyLinked",
         detail: "Identidade já vinculada.",
+        field: "subject",
       })
     const user: MockUser = {
       id: crypto.randomUUID(),

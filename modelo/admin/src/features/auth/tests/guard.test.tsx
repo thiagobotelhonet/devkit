@@ -9,6 +9,8 @@ import {
   it,
   vi,
 } from "vitest"
+import { appConfig } from "@/config/app"
+import { firstNavigationTarget } from "@/config/navigation"
 import {
   endMockSession,
   mockAuthClient,
@@ -88,13 +90,32 @@ it("com sessão, /login vai ao destino pedido", async () => {
 })
 
 // RN-AUT-20: o endereço inicial leva à primeira tela do menu.
-it("com sessão, o endereço inicial vai para a tela Usuários", async () => {
+it("RN-AUT-20 com sessão, o endereço inicial vai para a primeira tela do menu", async () => {
   signInMockUser()
 
   const { router } = renderAppRoute("/")
 
-  await waitFor(() => expect(router.state.location.pathname).toBe("/usuarios"))
-  expect(await screen.findByText("Bruna Costa")).toBeVisible()
+  await waitFor(() =>
+    expect(router.state.location.pathname).toBe(
+      firstNavigationTarget(["Administrator"])
+    )
+  )
+  const menu = await screen.findByRole("navigation", { name: "Principal" })
+  expect(within(menu).getAllByRole("link")[0]).toHaveAttribute(
+    "aria-current",
+    "page"
+  )
+})
+
+it("a aba do navegador diz a tela aberta", async () => {
+  signInMockUser()
+
+  const { router } = renderAppRoute("/usuarios")
+  await screen.findByText("Bruna Costa")
+
+  expect(router.state.matches[0].meta).toContainEqual({
+    title: `Usuários · ${appConfig.name}`,
+  })
 })
 
 // RN-AUT-22: a sessão terminada leva ao login, pedindo a senha, com o destino

@@ -6,16 +6,26 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router"
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
+import { BoxIcon } from "lucide-react"
 import { expect, it } from "vitest"
+import type { NavigationGroup } from "@/config/navigation"
 import { SiteHeader } from "@/shared/components/site-header"
 import { SidebarProvider } from "@/shared/components/ui/sidebar"
+
+/* As rotas são as da árvore do teste, que o tipo das rotas do app não conhece. */
+const groups = [
+  {
+    title: "Vendas",
+    items: [{ title: "Pedidos", to: "/pedidos", icon: BoxIcon }],
+  },
+] as unknown as NavigationGroup[]
 
 function renderHeader(path: string) {
   const rootRoute = createRootRoute({
     component: () => (
       <SidebarProvider>
-        <SiteHeader />
+        <SiteHeader groups={groups} />
         <Outlet />
       </SidebarProvider>
     ),
@@ -28,7 +38,7 @@ function renderHeader(path: string) {
   const order = createRoute({
     getParentRoute: () => orders,
     path: "$id",
-    staticData: { title: "Pedido" },
+    staticData: { title: "Pedido", crumb: "Detalhes" },
   })
   const untitled = createRoute({
     getParentRoute: () => rootRoute,
@@ -71,4 +81,42 @@ it("o gatilho do menu tem nome em português", async () => {
   expect(
     await screen.findByRole("button", { name: "Abrir ou fechar o menu" })
   ).toBeVisible()
+})
+
+it("na tela do menu, o caminho termina nela, sem link", async () => {
+  renderHeader("/pedidos")
+
+  const trail = within(
+    await screen.findByRole("navigation", { name: "Caminho da página" })
+  )
+  expect(
+    trail.getAllByRole("listitem").map((step) => step.textContent)
+  ).toEqual(["Vendas", "Pedidos"])
+  expect(trail.queryByRole("link")).not.toBeInTheDocument()
+  expect(trail.getByText("Pedidos").closest("li")).toHaveAttribute(
+    "aria-current",
+    "page"
+  )
+})
+
+it("numa tela de dentro, o item do menu vira link e o passo da rota fecha o caminho", async () => {
+  renderHeader("/pedidos/42")
+
+  const trail = within(
+    await screen.findByRole("navigation", { name: "Caminho da página" })
+  )
+  expect(trail.getByRole("link", { name: "Pedidos" })).toHaveAttribute(
+    "href",
+    "/pedidos"
+  )
+  expect(trail.getByText("Detalhes")).toHaveAttribute("aria-current", "page")
+})
+
+it("fora do menu, não há caminho", async () => {
+  renderHeader("/sem-titulo")
+
+  await screen.findByRole("heading", { level: 1 })
+  expect(
+    screen.queryByRole("navigation", { name: "Caminho da página" })
+  ).not.toBeInTheDocument()
 })
