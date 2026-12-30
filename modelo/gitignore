@@ -20,6 +20,8 @@ dist/
 artifacts/
 # Sessão guardada pelos testes de tela
 e2e/.auth/
+# Roteiro da /devkit-qa: o que ele acha vira teste em e2e/telas.
+e2e/qa/
 # Claude Code: entra o que é do projeto; o settings.local.json e afins são de cada máquina.
 .claude/*
 !.claude/launch.json

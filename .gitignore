@@ -11,3 +11,4 @@ modelo/**/artifacts/
 modelo/**/.env
 modelo/.local/
 modelo/e2e/.auth/
+modelo/e2e/qa/

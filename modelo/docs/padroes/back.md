@@ -60,19 +60,20 @@ Sem `[Command]`: valida, passa pela policy e consulta, sem transação nem trava
 Da raiz do repositório:
 
 ```bash
-node scripts/new-module.mjs Orders --kind business --screen orders.list
 node scripts/new-module.mjs Catalog --kind platform
+node scripts/new-module.mjs Orders --kind business --screen orders.list
 ```
 
 - O nome é em inglês, em PascalCase. A rota vira `api/v1/orders`.
-- `business` atende o cliente do produto: tem tenant e tela. `platform` atende quem administra o produto (EXT-02).
+- `platform`: o sistema é de uma empresa só, ou a tela é de quem administra o produto. **Na dúvida, é este.** Sem tenant e sem tela no catálogo.
+- `business`: o mesmo sistema atende várias empresas, e cada uma só vê os seus dados. Tem tenant e tela (EXT-02).
 - `--screen` é a primeira tela, em inglês, no formato `<módulo>.<tela>`. Só vale em `business`.
 
 O script cria o módulo com a migração inicial e o teste, registra tudo na solução e roda o `dotnet restore`.
 
 À mão: a `Description` do módulo, em português, e pelo menos um caso de uso com tela no módulo de negócio. Até lá, `ScreenDeclarationCompositionTests` reprova.
 
-**Antes do primeiro módulo de negócio**, o projeto precisa de um módulo de plataforma dono dos tenants, dos vínculos e das telas. Ele implementa `ITenantMembershipResolver` e `IScreenAccessResolver`. Sem os dois, a API não sobe com o primeiro caso de uso de negócio. `back/tests/Module.TenancyProbe` e `back/tests/Module.AuthorizationProbe` mostram como.
+**Antes do primeiro módulo `business`**, o projeto precisa de um módulo de plataforma dono dos tenants, dos vínculos e das telas. Ele implementa `ITenantMembershipResolver` e `IScreenAccessResolver`. Sem os dois, a API não sobe com o primeiro caso de uso `business`. Servir a várias empresas é decisão da pessoa: pergunte na `/devkit-plano` antes de escolher. `back/tests/Module.TenancyProbe` e `back/tests/Module.AuthorizationProbe` mostram como.
 
 ## Criar um caso de uso
 
