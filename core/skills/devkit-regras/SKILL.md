@@ -12,7 +12,7 @@ O formato e um exemplo pronto estão em [modelo.md](modelo.md). Leia antes de es
 
 ## Passos
 
-1. **Contexto.** Leia o documento da tela, se existir, e os documentos de assunto geral (acesso, exclusão, mensagens). Rode `node .devkit/scripts/mapa.mjs checar` e `node .devkit/scripts/licao.mjs para regras`. Não pergunte o que já está escrito.
+1. **Contexto.** Leia o documento da tela, se existir, e os documentos de assunto geral (acesso, exclusão, mensagens). Rode `node .devkit/scripts/mapa.mjs checar` e `node .devkit/scripts/licao.mjs para regras`. Não pergunte o que já está escrito. Código e `docs/padroes` ficam para o plano.
 2. **Pergunte.** Uma decisão por mensagem, com a resposta que você recomenda, o porquê e o que muda se for a outra. Pare de perguntar quando o que falta não mudar o que será construído.
    - Assunto que vale para várias telas (quem acessa, como exclui, o que acontece quando duas pessoas salvam) decide-se uma vez, num documento de assunto, e as telas citam.
    - **Login, dinheiro ou dado pessoal:** pergunte sem esperar que peçam. Quem pode ver e mudar; o que fica registrado e por quanto tempo; por que o dado pessoal é necessário e quem pede para apagar; o que acontece com a tentativa repetida, o estorno e o centavo que sobra.
