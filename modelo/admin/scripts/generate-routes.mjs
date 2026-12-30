@@ -6,6 +6,9 @@ const server = await createServer({
   mode: "routes",
   logLevel: "error",
   server: { middlewareMode: true, ws: false, watch: null },
+  // Cache só daqui: no cache do painel, a lista de bibliotecas sem a busca faria o pnpm dev descobrir o resto durante o
+  // uso e recarregar a página com o formulário preenchido.
+  cacheDir: "node_modules/.vite-routes",
   optimizeDeps: { noDiscovery: true },
 })
 await server.close()
