@@ -16,6 +16,8 @@ Diz como as regras validadas viram sistema, numa página. A pessoa aprova o plan
 4. **Escreva** o `plano.md`:
    - A regra entra só pelo código. Copiar o texto cria duas versões da mesma regra.
    - Na tabela, `sim` quer dizer teste automático com o código da regra no nome. `não: <motivo>` quando não se testa ali.
+   - API: cada rota com o que envia e o que recebe, o tipo de cada campo (dinheiro, data) e as recusas. É com isso que a tela e a API andam ao mesmo tempo.
+   - Campo com limite ou caractere fora do padrão do projeto (`docs/padroes`): diga em Dados. O que copia uma tela que já existe: abra o código dela e diga o que muda.
    - Decisões: o que escolheu, por quê, e o que descartou. Uma linha cada.
    - Riscos: o que pode dar errado de verdade nesta entrega e como você vai perceber.
    - Como validar: os passos que a pessoa faz na tela para ver funcionando.

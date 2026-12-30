@@ -15,7 +15,7 @@ A pasta da entrega e os códigos das regras.
 
 ## O que ler
 
-As regras citadas, inteiras; `plano.md`, `tarefas.md` e `esboco.html`, quando existir; `docs/constitution.md`; e o código que o plano diz que vai mudar, para saber se ele é como o plano supõe.
+As regras citadas, inteiras; `plano.md`, `tarefas.md` e `esboco.html`, quando existir; `docs/constitution.md`; e o código que o plano cita pelo nome, para saber se ele é como o plano supõe. Fora disso, abra um arquivo só para confirmar um achado que você já tem.
 
 ## O que procurar
 
