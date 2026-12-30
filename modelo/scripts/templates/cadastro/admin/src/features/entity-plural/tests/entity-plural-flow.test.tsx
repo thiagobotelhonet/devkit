@@ -75,6 +75,27 @@ it("busca sem olhar acento nem maiúscula, e a busca fica no endereço", async (
   expect(router.state.location.search).toEqual({ q: "ÉXEMPLO 07" })
 })
 
+it("clicar em editar logo depois de digitar na busca abre a edição", async () => {
+  server.use(
+    http.get(new URL("identity/users/me", apiBaseUrl).href, async () => {
+      await delay(500)
+    })
+  )
+  const app = await openList()
+  const edit = await screen.findByRole("link", { name: `Editar: ${firstName}` })
+
+  await app.user.type(
+    screen.getByRole("searchbox", { name: "Buscar por nome" }),
+    "exemplo"
+  )
+  await app.user.click(edit)
+
+  expect(
+    await screen.findByRole("textbox", { name: "Nome" }, { timeout: 5000 })
+  ).toBeInTheDocument()
+  expect(pathOf(app)).toBe(`/{{slug}}/${firstId}/editar`)
+})
+
 it("filtra pela situação e ordena, e o endereço guarda os dois", async () => {
   const { router, user } = await openList()
 

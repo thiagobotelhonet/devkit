@@ -59,6 +59,7 @@ import {
   TooltipTrigger,
 } from "@/shared/components/ui/tooltip"
 import { useDebouncedCallback } from "@/shared/hooks/use-debounced-callback"
+import { useIsLeavingPage } from "@/shared/hooks/use-is-leaving-page"
 import { useIsMobile } from "@/shared/hooks/use-mobile"
 import { formatNumber } from "@/shared/lib/format"
 import { PAGE_SIZES } from "@/shared/lib/page-size"
@@ -267,7 +268,9 @@ function useAppTableSearch({
     }
   }
 
+  const isLeavingPage = useIsLeavingPage()
   const debouncedChange = useDebouncedCallback((next: string) => {
+    if (isLeavingPage()) return
     setLastSentTerm(next)
     onChange(next)
   }, SEARCH_DELAY_MS)
