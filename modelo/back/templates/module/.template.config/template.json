@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Devkit Produto",
+  "classifications": ["Web", "API", "Modular"],
+  "identity": "DevkitProduto.Api.Module",
+  "name": "Módulo da API do Devkit Produto",
+  "description": "Cria Module.<Nome> com IModule (Kind de negócio ou de plataforma), DbContext, telemetria, erros, ações da trilha, migração inicial e teste. Use pelo node scripts/new-module.mjs, que registra o módulo na solução e nos projetos.",
+  "shortName": "devkit-produto-module",
+  "sourceName": "ModuleName",
+  "preferNameDirectory": false,
+  "tags": { "language": "C#", "type": "item" },
+  "symbols": {
+    "kind": {
+      "type": "parameter",
+      "datatype": "choice",
+      "isRequired": true,
+      "choices": [
+        { "choice": "Business", "description": "Atende o tenant cliente por telas do catálogo (DB-API-21)." },
+        { "choice": "Platform", "description": "Atende quem administra o produto; não declara tela." }
+      ],
+      "description": "Natureza do módulo (ModuleKind), sem valor padrão (EXT-02)."
+    },
+    "business": {
+      "type": "computed",
+      "value": "(kind == \"Business\")"
+    },
+    "route": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "replaces": "module-route",
+      "description": "Prefixo de rota em kebab-case (api/v1/<prefixo>)."
+    },
+    "screen": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "",
+      "replaces": "screen-code",
+      "description": "Código da primeira tela do catálogo (<módulo>.<tela>), só em módulo de negócio."
+    },
+    "screenConstant": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "",
+      "replaces": "ScreenConstant",
+      "description": "Nome da constante da tela em <Nome>Screens, só em módulo de negócio."
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [".template.config/**"],
+      "modifiers": [
+        {
+          "condition": "(!business)",
+          "exclude": ["src/modules/Module.ModuleName/Shared/ModuleNameScreens.cs"]
+        }
+      ]
+    }
+  ]
+}

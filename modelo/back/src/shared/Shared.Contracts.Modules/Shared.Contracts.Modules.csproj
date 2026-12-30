@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Contratos entre os módulos deste projeto (I<Nome>ModuleApi e eventos de integração de cada módulo).
+    Os contratos genéricos (Common, Identity, Integration, Audit) ficam em Shared.Contracts.
+    Namespaces seguem Shared.Contracts.<Módulo>.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Shared.Contracts</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Shared.Contracts/Shared.Contracts.csproj" />
+  </ItemGroup>
+</Project>

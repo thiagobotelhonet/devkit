@@ -1,0 +1,27 @@
+language js
+
+// CMP-02: elemento nativo que já tem primitiva em src/shared/components/ui/. Instalou ou removeu uma dessas
+// primitivas? A lista muda junto, pela regra. O fragmento não liga o plugin nos testes: o rótulo e o campo nativos
+// que hospedam o componente testado são andaime do teste, não tela.
+or {
+  JsxOpeningElement(name=$name),
+  JsxSelfClosingElement(name=$name)
+} as $element where {
+  $name <: or {
+    `select`,
+    `input`,
+    `textarea`,
+    `button`,
+    `label`,
+    `hr`,
+    `dialog`,
+    `table`,
+    `thead`,
+    `tbody`,
+    `tfoot`,
+    `tr`,
+    `td`,
+    `th`
+  },
+  register_diagnostic(span=$element, message="CMP-02 — Toda peça visual sai do shadcn: use a primitiva de src/shared/components/ui/ no lugar do elemento nativo.")
+}

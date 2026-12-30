@@ -1,0 +1,9 @@
+@import "../../../src/styles.css";
+
+@source "../";
+@source "../../../src/shared/components";
+
+@theme {
+  --text-showcase: 2.875rem;
+  --text-showcase--line-height: 1.08;
+}

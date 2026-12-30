@@ -1,0 +1,3 @@
+Empresa: {{companyName}}
+Link: {{acceptUrl}}
+Validade: {{expiresAt}}

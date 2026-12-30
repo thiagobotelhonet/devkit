@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Devkit Produto",
+  "classifications": ["Web", "API", "Modular"],
+  "identity": "DevkitProduto.Api.UseCase",
+  "name": "Caso de uso da API do Devkit Produto",
+  "description": "Cria Request, Response, Validator, UseCase, Endpoint, AccessPolicy e o teste unitário de um caso de uso, de escrita ([Command]) ou de leitura, num módulo existente. Use pelo node scripts/new-use-case.mjs, que também declara a ação de negócio e a tela.",
+  "shortName": "devkit-produto-use-case",
+  "sourceName": "UseCaseName",
+  "preferNameDirectory": false,
+  "tags": { "language": "C#", "type": "item" },
+  "symbols": {
+    "module": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "replaces": "ModuleName",
+      "fileRename": "ModuleName",
+      "description": "Nome do módulo existente, sem o prefixo Module. (Billing para Module.Billing)."
+    },
+    "route": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "replaces": "module-route",
+      "description": "Prefixo de rota do módulo (RoutePrefix), usado na chave de consistência e no código da ação."
+    },
+    "useCaseRoute": {
+      "type": "parameter",
+      "datatype": "text",
+      "isRequired": true,
+      "replaces": "use-case-route",
+      "description": "Rota do caso de uso em kebab-case."
+    },
+    "write": {
+      "type": "parameter",
+      "datatype": "bool",
+      "isRequired": true,
+      "description": "true: escrita com [Command], ação de negócio e POST. false: consulta por id, com GET."
+    },
+    "business": {
+      "type": "parameter",
+      "datatype": "bool",
+      "isRequired": true,
+      "description": "true: o módulo é de negócio, e o caso de uso declara a tela, consulta ScreenAccessRule e exige o tenant."
+    },
+    "screenConstant": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "",
+      "replaces": "ScreenConstant",
+      "description": "Constante da tela em <Módulo>Screens, só em módulo de negócio."
+    }
+  },
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "exclude": [".template.config/**"]
+    }
+  ]
+}

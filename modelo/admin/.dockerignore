@@ -1,0 +1,15 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+!.env.mock
+.tanstack
+coverage
+playwright-report
+test-results
+e2e
+.claude
+# Tema do Keycloak: só o package.json entra, para o workspace e o lockfile (Dockerfile).
+keycloak-theme/*
+!keycloak-theme/package.json

@@ -1,0 +1,414 @@
+{
+  "realm": "devkit-produto",
+  "enabled": true,
+  "displayName": "Devkit Produto",
+  "loginTheme": "devkit-produto",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "pt-BR"
+  ],
+  "defaultLocale": "pt-BR",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": true,
+  "rememberMe": false,
+  "verifyEmail": true,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "permanentLockout": false,
+  "maxDeltaTimeSeconds": 43200,
+  "bruteForceStrategy": "MULTIPLE",
+  "maxTemporaryLockouts": 0,
+  "quickLoginCheckMilliSeconds": 1000,
+  "minimumQuickLoginWaitSeconds": 60,
+  "passwordPolicy": "length(12) and maxLength(64) and notEmail and passwordHistory(3)",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
+  "accessTokenLifespan": 300,
+  "accessCodeLifespanLogin": 1800,
+  "accessCodeLifespanUserAction": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 28800,
+  "offlineSessionIdleTimeout": 3600,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "attributes": {
+    "actionTokenGeneratedByUserLifespan.reset-credentials": "1800"
+  },
+  "requiredActions": [
+    {
+      "alias": "CONFIGURE_TOTP",
+      "name": "Configure OTP",
+      "providerId": "CONFIGURE_TOTP",
+      "enabled": true,
+      "defaultAction": true,
+      "priority": 10
+    },
+    {
+      "alias": "UPDATE_PASSWORD",
+      "name": "Update Password",
+      "providerId": "UPDATE_PASSWORD",
+      "enabled": true,
+      "defaultAction": false,
+      "priority": 20
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "offline_access"
+      },
+      {
+        "name": "uma_authorization"
+      },
+      {
+        "name": "default-roles-devkit-produto",
+        "description": "Papéis padrão do realm, sem o console de conta (RN-AUT-38)",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "offline_access",
+            "uma_authorization"
+          ]
+        }
+      }
+    ],
+    "client": {
+      "devkit-produto-api": [
+        {
+          "name": "Administrator"
+        },
+        {
+          "name": "User"
+        }
+      ],
+      "account": [
+        {
+          "name": "view-profile"
+        },
+        {
+          "name": "manage-account-links"
+        },
+        {
+          "name": "manage-account",
+          "composite": true,
+          "composites": {
+            "client": {
+              "account": [
+                "manage-account-links"
+              ]
+            }
+          }
+        },
+        {
+          "name": "view-applications"
+        },
+        {
+          "name": "view-consent"
+        },
+        {
+          "name": "manage-consent",
+          "composite": true,
+          "composites": {
+            "client": {
+              "account": [
+                "view-consent"
+              ]
+            }
+          }
+        },
+        {
+          "name": "view-groups"
+        },
+        {
+          "name": "delete-account"
+        }
+      ]
+    }
+  },
+  "defaultRole": {
+    "name": "default-roles-devkit-produto",
+    "composite": true
+  },
+  "clients": [
+    {
+      "clientId": "devkit-produto-api",
+      "name": "Resource API",
+      "enabled": true,
+      "bearerOnly": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "devkit-produto-web",
+      "name": "Front-end BFF",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "${DEVKIT_PRODUTO_WEB_ORIGIN}/auth/callback"
+      ],
+      "webOrigins": [
+        "${DEVKIT_PRODUTO_WEB_ORIGIN}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "profile",
+        "email",
+        "roles",
+        "web-origins"
+      ],
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "devkit-produto-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${DEVKIT_PRODUTO_WEB_CLIENT_SECRET}"
+    },
+    {
+      "clientId": "account",
+      "name": "${client_account}",
+      "enabled": true,
+      "rootUrl": "${authBaseUrl}",
+      "baseUrl": "/realms/devkit-produto/account/",
+      "surrogateAuthRequired": false,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "/realms/devkit-produto/account/*"
+      ],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "attributes": {
+        "realm_client": "false",
+        "post.logout.redirect.uris": "+"
+      }
+    },
+    {
+      "clientId": "account-console",
+      "name": "${client_account-console}",
+      "enabled": false,
+      "rootUrl": "${authBaseUrl}",
+      "baseUrl": "/realms/devkit-produto/account/",
+      "surrogateAuthRequired": false,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "/realms/devkit-produto/account/*"
+      ],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "attributes": {
+        "realm_client": "false",
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "smtpServer": {
+    "host": "${DEVKIT_PRODUTO_SMTP_HOST}",
+    "port": "${DEVKIT_PRODUTO_SMTP_PORT}",
+    "from": "${DEVKIT_PRODUTO_SMTP_FROM:no-reply@devkit-produto.test}",
+    "fromDisplayName": "${DEVKIT_PRODUTO_SMTP_FROM_NAME:Devkit Produto}",
+    "auth": "${DEVKIT_PRODUTO_SMTP_AUTH:false}",
+    "user": "${DEVKIT_PRODUTO_SMTP_USER:}",
+    "password": "${DEVKIT_PRODUTO_SMTP_PASSWORD:}",
+    "starttls": "${DEVKIT_PRODUTO_SMTP_STARTTLS:false}",
+    "ssl": "${DEVKIT_PRODUTO_SMTP_SSL:false}"
+  },
+  "authenticationFlows": [
+    {
+      "alias": "devkit-produto-browser",
+      "description": "Login do Devkit Produto: e-mail e senha no mesmo formulário (o tema divide em duas etapas) e o código para toda conta",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "flowAlias": "devkit-produto-browser forms",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "devkit-produto-browser forms",
+      "description": "Senha e código; a conta sem código cadastra um antes de entrar (RN-AUT-09, RN-AUT-35)",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "devkit-produto-reset-credentials",
+      "description": "Senha nova pelo link do e-mail; troca só a senha, e o login seguinte pede senha e código (RN-AUT-16)",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "reset-credentials-choose-user",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "reset-credential-email",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false,
+          "authenticatorConfig": "devkit-produto-reset-force-login"
+        },
+        {
+          "authenticator": "reset-password",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 30,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "DISABLED",
+          "priority": 40,
+          "flowAlias": "devkit-produto-reset-credentials otp",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "alias": "devkit-produto-reset-credentials otp",
+      "description": "Troca do código pela senha nova: desligada; o código perdido é apagado por quem administra (RN-AUT-35)",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-configured",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "reset-otp",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "authenticatorConfig": [
+    {
+      "alias": "devkit-produto-reset-force-login",
+      "config": {
+        "force-login": "true"
+      }
+    }
+  ],
+  "browserFlow": "devkit-produto-browser",
+  "resetCredentialsFlow": "devkit-produto-reset-credentials"
+}

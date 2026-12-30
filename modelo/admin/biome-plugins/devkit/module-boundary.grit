@@ -1,0 +1,91 @@
+language js
+
+// NOM-03 e DB-WEB-08: a fronteira entre módulos, sem index.ts.
+// 1. Caminho relativo que sai do módulo, num arquivo dentro de api/, components/, types/, utils/ ou tests/. O
+//    módulo é a pasta logo acima dessa pasta: src/features/<módulo>/ ou, num grupo, src/features/<grupo>/<submódulo>/.
+//    De components/x.tsx, "../" ainda é o módulo e "../../" sai; cada subpasta a mais permite subir uma vez a mais.
+// 2. Import de módulo inteiro (@/features/<módulo>, @/features/<grupo>/<submódulo>, .../index), em todo src/: o
+//    index.ts não existe, e quem está fora importa o arquivo que usa. De fora de src/features, caminho relativo até
+//    um módulo ("./features/auth", "../features/orders/api/orders.queries") também não vale: vai pelo atalho @/.
+// 3. Dentro de src/features, só api/, types/ e components/ de outro módulo. O "feito para reuso" do componente fica
+//    com a revisão. A raiz do módulo é do module-root-boundary.grit; src/shared, do shared-without-features.grit.
+or {
+  JsModuleSource() as $source,
+  `import($source)`
+} where {
+  or {
+    and {
+      or {
+        and {
+          $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/].+",
+          or {
+            and {
+              $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/][^\\/]+",
+              $source <: r"[\"'`]\.\./\.\.(?:/[^\"'`]*)?[\"'`]"
+            },
+            and {
+              $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/](?:[^\\/]+[\\/]){1}[^\\/]+",
+              $source <: r"[\"'`](?:\.\./){2}\.\.(?:/[^\"'`]*)?[\"'`]"
+            },
+            and {
+              $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/](?:[^\\/]+[\\/]){2}[^\\/]+",
+              $source <: r"[\"'`](?:\.\./){3}\.\.(?:/[^\"'`]*)?[\"'`]"
+            },
+            and {
+              $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/](?:[^\\/]+[\\/]){3}[^\\/]+",
+              $source <: r"[\"'`](?:\.\./){4}\.\.(?:/[^\"'`]*)?[\"'`]"
+            }
+          }
+        },
+        and {
+          not $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/].+",
+          or {
+            and {
+              $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/][^\\/]+",
+              $source <: r"[\"'`]\.\./\.\.(?:/[^\"'`]*)?[\"'`]"
+            },
+            and {
+              $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/](?:[^\\/]+[\\/]){1}[^\\/]+",
+              $source <: r"[\"'`](?:\.\./){2}\.\.(?:/[^\"'`]*)?[\"'`]"
+            },
+            and {
+              $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/](?:[^\\/]+[\\/]){2}[^\\/]+",
+              $source <: r"[\"'`](?:\.\./){3}\.\.(?:/[^\"'`]*)?[\"'`]"
+            },
+            and {
+              $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/](?:[^\\/]+[\\/]){3}[^\\/]+",
+              $source <: r"[\"'`](?:\.\./){4}\.\.(?:/[^\"'`]*)?[\"'`]"
+            }
+          }
+        }
+      },
+      register_diagnostic(span=$source, message="NOM-03 — Atalho @/ fora do módulo, caminho relativo dentro: este caminho relativo sai do módulo; importe de outro módulo pelo atalho, como @/features/<módulo>/types/<módulo>.schemas.")
+    },
+    and {
+      not $filename <: r"(?s).*[\\/]src[\\/]features[\\/].+",
+      or {
+        // De um arquivo de src/, src/<pasta>/ ou mais fundo, subindo até src/ e descendo em features/.
+        and { $filename <: r"(?s).*[\\/]src[\\/][^\\/]+", $source <: r"[\"'`]\./features/[^\"'`]*[\"'`]" },
+        and { $filename <: r"(?s).*[\\/]src[\\/][^\\/]+[\\/][^\\/]+", $source <: r"[\"'`]\.\./features/[^\"'`]*[\"'`]" },
+        and { $filename <: r"(?s).*[\\/]src[\\/](?:[^\\/]+[\\/]){2}[^\\/]+", $source <: r"[\"'`](?:\.\./){2}features/[^\"'`]*[\"'`]" },
+        and { $filename <: r"(?s).*[\\/]src[\\/](?:[^\\/]+[\\/]){3}[^\\/]+", $source <: r"[\"'`](?:\.\./){3}features/[^\"'`]*[\"'`]" },
+        // Pelo caminho que volta a passar por src/features/ ("../src/features/...").
+        $source <: r"[\"'`](?:\./|(?:\.\./)+)src/features/[^\"'`]*[\"'`]"
+      },
+      register_diagnostic(span=$source, message="NOM-03 — Atalho @/ fora do módulo, caminho relativo dentro: de fora de src/features, o módulo se importa pelo atalho @/ e pelo arquivo que se usa, como @/features/<módulo>/api/<módulo>.queries; nenhum módulo tem index.ts (DB-WEB-08).")
+    },
+    and {
+      $source <: r"[\"'`]@/features/[^/\"'`]+(?:/[^/\"'`]+)?(?:/index(?:\.tsx?)?)?[\"'`]",
+      register_diagnostic(span=$source, message="NOM-03 — Atalho @/ fora do módulo, caminho relativo dentro: nenhum módulo tem index.ts (DB-WEB-08); importe o arquivo que se usa, dentro de api/, types/ ou components/, como @/features/<módulo>/api/<módulo>.queries.")
+    },
+    and {
+      $filename <: r"(?s).*[\\/]src[\\/]features[\\/].+",
+      $source <: r"[\"'`]@/features/.+",
+      or {
+        not $source <: r"[\"'`]@/features/(?:[^/\"'`]+/){1,2}(?:api|types|components)/[^\"'`]+[\"'`]",
+        $source <: r"[\"'`]@/features/(?:[^/\"'`]+/)+(?:utils|tests)/.*"
+      },
+      register_diagnostic(span=$source, message="NOM-03 — Atalho @/ fora do módulo, caminho relativo dentro: de outro módulo só se importa consulta e serviço (api/), tipo e esquema (types/) e componente feito para reuso (components/); utils/ e tests/ são internos, e dentro do módulo o caminho é relativo (DB-WEB-08).")
+    }
+  }
+}

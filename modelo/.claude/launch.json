@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "admin",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "admin", "dev"],
+      "port": 25200
+    },
+    {
+      "name": "admin-mock",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "admin", "dev:mock"],
+      "port": 25200
+    },
+    {
+      "name": "admin-mock-second",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "admin", "exec", "vite", "dev", "--port", "25201", "--strictPort", "--mode", "mock"],
+      "port": 25201
+    }
+  ]
+}

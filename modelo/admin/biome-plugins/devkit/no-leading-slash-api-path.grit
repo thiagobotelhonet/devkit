@@ -1,0 +1,12 @@
+language js
+
+// API-01: o caminho passado ao cliente HTTP (requestJson, requestNoContent ou a instância api do ky) começa
+// com barra.
+or {
+  `requestJson($_, $path, $...)`,
+  `requestNoContent($path, $...)`,
+  `api.$method($path, $...)`
+} where {
+  $path <: r"(?s)[\"'`]/.*",
+  register_diagnostic(span=$path, message="API-01 — Caminho do cliente HTTP nunca começa com barra: a barra apaga o caminho da API da base do cliente, e a chamada vai para a raiz do domínio.")
+}

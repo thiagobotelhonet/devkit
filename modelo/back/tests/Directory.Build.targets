@@ -1,0 +1,6 @@
+<Project>
+  <!-- O MSBuild carrega só o Directory.Build.targets mais próximo: se um dia existir back/Directory.Build.targets, importe-o aqui. -->
+  <ItemGroup Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Módulo só de teste, com dado de tenant: prova o isolamento entre tenants (filtro, RLS, chave e eventos) enquanto
+    nenhum módulo de negócio tem dado de tenant (ADR-016). Referenciado só por Tests.Integration e
+    Tests.Functional; a descoberta de módulos o encontra pelo nome Module.* na pasta de saída do teste. Nunca entra na
+    imagem da API.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Module.TenancyProbe</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <ProjectReference Include="../../src/shared/Shared.Contracts/Shared.Contracts.csproj" />
+    <ProjectReference Include="../../src/shared/Shared.Data/Shared.Data.csproj" />
+    <ProjectReference Include="../../src/shared/Shared.Kernel/Shared.Kernel.csproj" />
+    <ProjectReference Include="../../src/shared/Shared.Messaging/Shared.Messaging.csproj" />
+    <ProjectReference Include="../../src/shared/Shared.Http/Shared.Http.csproj" />
+    <ProjectReference Include="../../src/shared/Shared.Observability/Shared.Observability.csproj" />
+    <ProjectReference Include="../../src/shared/Shared.WebHost/Shared.WebHost.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Shared.Contracts.TenancyProbe/Shared.Contracts.TenancyProbe.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tests.Integration" />
+    <InternalsVisibleTo Include="Tests.Functional" />
+  </ItemGroup>
+</Project>

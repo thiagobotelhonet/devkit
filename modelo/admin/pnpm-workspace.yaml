@@ -1,0 +1,66 @@
+packages:
+  - keycloak-theme
+
+# Espera um dia antes de considerar uma versão recém-publicada. Quase todo
+# pacote comprometido é descoberto e despublicado em horas; esta espera é o
+# que separa "atualizei na hora errada" de "não atualizei". Não afeta
+# instalação com lockfile, onde a versão já está decidida.
+minimumReleaseAge: 1440
+
+# Sem esta linha o pnpm trata a espera como erro duro em vez de cair para a
+# versão anterior. O Dependabot re-resolve a árvore inteira a cada dependência,
+# então um único pacote transitivo dentro da janela derruba a atualização de
+# todos. O pnpm 10.33 daqui ainda não conhece a chave e a ignora; quem a lê é o
+# pnpm mais novo que o Dependabot usa.
+minimumReleaseAgeStrict: false
+
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  unrs-resolver: true
+  msw: false
+
+# Força versões corrigidas de dependências transitivas que o `pnpm audit` acusa.
+# Remova cada linha quando a dependência direta que a puxa
+# (@tailwindcss/vite e shadcn) passar a exigir a versão corrigida sozinha.
+overrides:
+  source-map-js: "^1.2.2"
+  "@modelcontextprotocol/sdk": "^1.31.0"
+  # undici via shadcn (7) e jsdom (8); body-parser via shadcn > @modelcontextprotocol/sdk > express;
+  # systeminformation via shadcn > @dotenvx/dotenvx. Acusados pelo `pnpm audit` do CI local em 2026-11-18.
+  # seroval via @tanstack/router-core (^1.6.7): o seroval-plugins 1.8, que vem junto, exige o seroval 1.8, e a
+  # linha 1.6 derruba o build com ERR_PACKAGE_PATH_NOT_EXPORTED. O 1.8 também já é a versão corrigida.
+  "undici@>=7.0.0 <7.30.1": "^7.30.1"
+  "undici@>=8.0.0 <8.12.2": "^8.12.2"
+  "body-parser@>=2.0.0 <2.4.0": "^2.4.0"
+  "systeminformation@<5.33.16": "^5.33.16"
+  "seroval@<1.8.0": "^1.8.0"
+  # cross-spawn via shadcn > @dotenvx/dotenvx > execa: injeção de comando e de argumento no Windows. Acusado pelo
+  # `pnpm audit` do CI local em 2026-12-06.
+  "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1"
+  # ip-address via shadcn > socks; fast-uri via shadcn > @dotenvx/dotenvx > conf > ajv; minimatch via shadcn > ts-morph >
+  # @ts-morph/common, que pede o ^10. A linha 10 do minimatch não tem versão corrigida; a 11 tem a mesma API e só deixa
+  # de rodar no Node 18. Acusados como moderados e baixos pelo `pnpm audit` em 2026-12-11.
+  "ip-address@<10.7.4": "^10.7.4"
+  "fast-uri@>=3.0.0 <3.1.9": "^3.1.9"
+  "minimatch@>=10.0.0 <11.0.8": "^11.0.8"
+  # postcss-selector-parser via shadcn: seletor montado de propósito gasta CPU demais. Moderado no `pnpm audit` de 2026-12-22.
+  "postcss-selector-parser@>=7.0.0 <7.1.8": "^7.1.8"
+
+# O braces (via shadcn > fast-glob > micromatch) ainda não tem versão
+# corrigida. Ele só roda dentro do CLI do shadcn, que não recebe padrões
+# de glob vindos de usuário, então a negação de serviço não é alcançável aqui.
+# Remova quando sair um braces corrigido.
+#
+# O zod 3 (via shadcn) não tem versão corrigida na linha 3, e forçar o 4 quebraria o CLI. Ele só valida o
+# registro de componentes dentro do CLI do shadcn, sem entrada de usuário, então o esgotamento de memória por
+# coleção grande não é alcançável aqui. O zod da aplicação é o 4, já corrigido. Remova quando o shadcn passar ao 4.
+#
+# O GHSA-vg2g-gjvw-jhrr é o pacote malicioso `keycloak-theme` do npm. O `pnpm audit` acusa a pasta do
+# workspace `keycloak-theme/` (o tema de login), que ele lê pelo caminho como se fosse o nome; o
+# pacote se chama `devkit-produto-login-theme` e nada no workspace depende de `keycloak-theme` do registro.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-vfj7-8cjw-p6xm
+    - GHSA-mrhx-c7xc-m3w5
+    - GHSA-vg2g-gjvw-jhrr

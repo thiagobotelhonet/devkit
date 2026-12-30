@@ -1,0 +1,22 @@
+language js
+
+// NOM-03 e DB-WEB-08 na raiz do módulo, ou do submódulo de um grupo: o arquivo que não está dentro de api/,
+// components/, types/, utils/ nem tests/. Dali, todo caminho relativo que sobe sai do módulo.
+// E nenhum módulo tem index.ts, em pasta nenhuma: cada export dele é apontado (o Biome não casa o arquivo inteiro).
+// Os arquivos dentro das pastas do módulo são do module-boundary.grit.
+or {
+  JsExport() as $export where {
+    $filename <: r"(?s).*[\\/]src[\\/]features[\\/].*[\\/]index\.tsx?",
+    register_diagnostic(span=$export, message="NOM-03 — Atalho @/ fora do módulo, caminho relativo dentro: nenhum módulo tem index.ts (DB-WEB-08); apague este arquivo e importe direto o arquivo que se usa, como @/features/<módulo>/api/<módulo>.queries.")
+  },
+  or {
+    JsModuleSource() as $source,
+    `import($source)`
+  } where {
+    $filename <: r"(?s).*[\\/]src[\\/]features[\\/].+",
+    not $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/].+",
+    not $filename <: r"(?s).*[\\/]src[\\/]features[\\/][^\\/]+[\\/][^\\/]+[\\/](?:api|components|types|utils|tests)[\\/].+",
+    $source <: r"[\"'`]\.\.(?:/[^\"'`]*)?[\"'`]",
+    register_diagnostic(span=$source, message="NOM-03 — Atalho @/ fora do módulo, caminho relativo dentro: este caminho relativo sai do módulo; importe de outro módulo pelo atalho, como @/features/<módulo>/types/<módulo>.schemas.")
+  }
+}

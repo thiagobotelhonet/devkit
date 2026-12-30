@@ -1,0 +1,9 @@
+/*
+ * Ponto de entrada do CSS do app. Os tokens e a base ficam em styles.css, que o
+ * tema de login do Keycloak (keycloak-theme/) também importa; a exclusão abaixo
+ * fica aqui para valer só no build do app: sem ela, o Tailwind leva para o CSS
+ * do app as classes que só as páginas do login usam.
+ */
+@import "./styles.css";
+
+@source not "../keycloak-theme";
