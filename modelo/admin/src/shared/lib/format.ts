@@ -13,6 +13,22 @@ export function formatDate(value: string | Date) {
   }).format(date)
 }
 
+/* Data com hora como 05/01/2027 10:00: em separado, porque juntas o Intl põe uma vírgula entre as duas. */
+export function formatDateTime(value: string | Date) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "—"
+  const timeZone = appConfig.timeZone
+  const day = new Intl.DateTimeFormat(appConfig.locale, {
+    dateStyle: "short",
+    timeZone,
+  })
+  const time = new Intl.DateTimeFormat(appConfig.locale, {
+    timeStyle: "short",
+    timeZone,
+  })
+  return `${day.format(date)} ${time.format(date)}`
+}
+
 export function formatCurrency(value: number) {
   return new Intl.NumberFormat(appConfig.locale, {
     style: "currency",

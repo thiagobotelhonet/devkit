@@ -26,9 +26,9 @@ import {
 import { server } from "@/mocks/node"
 import { apiBaseUrl } from "@/shared/api/client"
 import { createQueryClient } from "@/shared/api/query-client"
+import { resourceDeniedMessage } from "@/shared/components/action-request-error"
 import { usersKeys } from "../api/users.queries"
 import { UsersLinkDialog } from "../components/users-link-dialog"
-import { resourceDeniedMessage } from "../components/users-request-error"
 
 const usersUrl = new URL("identity/users", apiBaseUrl).href
 

@@ -63,8 +63,14 @@ import { formatNumber } from "@/shared/lib/format"
 import { PAGE_SIZES } from "@/shared/lib/page-size"
 import { cn } from "@/shared/lib/utils"
 
-/* A tabela deriva largura e alinhamento dele (TAB-04, TAB-05); um tipo chega com a primeira coluna que precisa dele. */
-type AppColumnType = "text" | "identifier" | "status" | "actions"
+/* A tabela deriva largura e alinhamento dele (TAB-04, TAB-05). */
+type AppColumnType =
+  | "text"
+  | "identifier"
+  | "money"
+  | "datetime"
+  | "status"
+  | "actions"
 
 type AppColumnMeta =
   | {
@@ -82,6 +88,8 @@ const noColumnClassNames: ColumnClassNames = { head: "", cell: "" }
 const columnClassNamesByType: Record<AppColumnType, ColumnClassNames> = {
   text: noColumnClassNames,
   identifier: { head: "w-px", cell: "w-px" },
+  money: { head: "w-px text-right", cell: "w-px text-right tabular-nums" },
+  datetime: { head: "w-px", cell: "w-px tabular-nums" },
   status: { head: "w-px", cell: "w-px" },
   actions: { head: "w-px text-right", cell: "w-px text-right" },
 }

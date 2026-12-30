@@ -9,9 +9,9 @@ import {
 } from "@/mocks/identity-users"
 import { server } from "@/mocks/node"
 import { apiBaseUrl } from "@/shared/api/client"
+import { resourceDeniedMessage } from "@/shared/components/action-request-error"
 import { renderAppRoute } from "@/shared/testing/render-app-route"
 import { updateUserAccess } from "../api/users.services"
-import { resourceDeniedMessage } from "../components/users-request-error"
 import { ownDeactivationReason } from "../components/users-row-actions"
 
 const meUrl = new URL("identity/users/me", apiBaseUrl).href

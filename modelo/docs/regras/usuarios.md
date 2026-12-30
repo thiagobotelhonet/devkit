@@ -256,7 +256,7 @@ Então aparece "Identidade já vinculada." no campo do ID e nada é gravado
 
 ### RN-UP-45 · Desativar o acesso
 
-**Regra:** O administrador pode desativar o vínculo de outra pessoa, depois de confirmar. A pessoa perde o acesso na hora, mesmo com o Devkit Produto aberto, e continua na lista como Inativo. A conta dela no Keycloak não muda.
+**Regra:** O administrador pode desativar o vínculo de outra pessoa, depois de confirmar. A pessoa perde o acesso na hora, mesmo com uma tela aberta, e continua na lista como Inativo. A conta dela no Keycloak não muda.
 **Quem:** Administrador
 **Mensagens:** "Desativar [nome]?"; "A pessoa perde o acesso ao Devkit Produto na hora, mesmo com uma sessão aberta. Dá para reativar depois."; sucesso: "Usuário desativado."
 **Prioridade:** P1
@@ -298,7 +298,7 @@ Então aparece "Usuário reativado." e a linha de Paulo passa a "Ativo"
 
 ### RN-UP-47 · Encerrar sessões
 
-**Regra:** O administrador pode encerrar as sessões de uma pessoa Ativa, inclusive as próprias, depois de confirmar, e a situação dela não muda. Os acessos já dados deixam de valer, mas a sessão no Keycloak continua, e quem está com o Devkit Produto aberto segue usando sem digitar a senha. Para cortar o acesso, o caminho é desativar.
+**Regra:** O administrador pode encerrar as sessões de uma pessoa Ativa, inclusive as próprias, depois de confirmar, e a situação dela não muda. Os acessos já dados deixam de valer, mas a sessão no Keycloak continua, e quem está com uma tela aberta segue usando sem digitar a senha. Para cortar o acesso, o caminho é desativar.
 **Quem:** Administrador
 **Mensagens:** "Encerrar as sessões de [nome]?"; "Os acessos que o Devkit Produto já recebeu para esta conta deixam de valer na API. A sessão no Keycloak continua: para encerrá-la, abra Users, a pessoa, aba Sessions, no console do Keycloak."; sucesso: "Sessões encerradas no Devkit Produto."; pessoa já Inativa: "Esta conta não está mais ativa: outro administrador a desativou. Não há sessão para encerrar."
 **Prioridade:** P2

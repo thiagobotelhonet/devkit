@@ -43,3 +43,22 @@ test("RN-UP-39 · a lista de usuários cabe no celular, sem a página rolar para
   await expect(page.getByRole("heading", { level: 1, name: "Usuários" })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+test("RN-UP-05 · na própria linha, Desativar mostra o motivo no clique e no toque @celular", async ({ page, isMobile }) => {
+  await page.goto("/usuarios")
+  const acao = page.getByRole("button", { name: /^Desativar: .*Peça a outro administrador/ })
+  await expect(acao).toHaveAttribute("aria-disabled", "true")
+  await acao.scrollIntoViewIfNeeded()
+  const area = (await acao.boundingBox())!
+  const [x, y] = [area.x + area.width / 2, area.y + area.height / 2]
+  // Pelas coordenadas, como o dedo e o mouse: o Playwright não clica pelo elemento quando ele está desligado.
+  if (isMobile) await page.touchscreen.tap(x, y)
+  else await page.mouse.click(x, y)
+
+  const motivo = page.locator("[data-slot=tooltip-content]").getByText("Peça a outro administrador para desativar a sua conta")
+  await expect(motivo).toBeVisible()
+  // Dá tempo de ler: o motivo não pode piscar e sumir.
+  await page.waitForTimeout(1_000)
+  await expect(motivo).toBeVisible()
+  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+})

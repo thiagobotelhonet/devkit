@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { toast } from "sonner"
+import { ActionRequestError } from "@/shared/components/action-request-error"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +17,6 @@ import type {
   UserAccessChange,
   UserItem,
 } from "../types/users.schemas"
-import { UsersRequestError } from "./users-request-error"
 
 export type UserAccessRequest = { userId: string; action: UserAccessAction }
 
@@ -130,7 +130,7 @@ export function UsersAccessDialog({
               : texts?.description(isOwnRow)}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {update.isError && <UsersRequestError error={update.error} />}
+        {update.isError && <ActionRequestError error={update.error} />}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={update.isPending}>
             Cancelar

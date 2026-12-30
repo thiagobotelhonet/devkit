@@ -101,7 +101,7 @@ Campo de escolha:
 `src/features/users/components/users-table.tsx` é o exemplo.
 
 - Monte com `useAppTable` e `createAppColumnHelper`, desenhe com `AppTable` e ligue ao endereço com `bindAppTableToUrl`.
-- Toda coluna diz o tipo em `meta: { type }`. Dele saem o alinhamento e a largura (TAB-04, TAB-05). A principal leva `main: true`.
+- Toda coluna diz o tipo em `meta: { type }`. Dele saem o alinhamento e a largura (TAB-04, TAB-05). A principal leva `main: true`. Dinheiro é `money`, e data com hora é `datetime`, com o `formatDateTime`.
 - Texto que pode ser longo usa `AppTableTruncatedText` (TAB-06).
 - Busca, filtro e ordenação só existem se a API faz.
 - Ação de linha é botão de ícone, com balão e o nome do item para o leitor de tela.
@@ -122,6 +122,8 @@ Campo de escolha:
 | `AppConfirmDialog` | confirmação |
 | `AppTable` e a família | tabela com páginas, vazio e carregamento |
 | `RequestError` | erro de consulta (`kind="read"`) e de gravação (`kind="action"`), com nova tentativa |
+| `ActionRequestError` | erro de gravação nas janelas, inclusive de quem perdeu o acesso no meio |
+| `AppRowAction` | botão de ação da linha, que diz o motivo quando está desligado |
 | `AppFieldGroup`, `AppHelpTip` | grupo de campos e ajuda em balão |
 | `AppChoiceLoadFailure` | opções que não carregaram |
 
@@ -194,6 +196,7 @@ it("RN-PED-01 recusa depois do prazo", async () => {
 - Teste a página pela rota de verdade: `renderAppRoute("/usuarios")` (TST-09).
 - Ache o elemento pelo papel e pelo nome, como a pessoa acha: `getByRole("button", { name: "Salvar" })`.
 - Entre com outro perfil com `signInMockUser`. Troque uma resposta com `server.use(...)`.
+- Janela que grava e depois muda de página: teste sair da tela com a gravação no meio. A pessoa não pode ser puxada de volta.
 - A limpeza entre testes é automática (TST-04).
 - Teste de servidor fica em `src/server/` e roda em Node.
 - Teste no navegador fica em `e2e/`, na raiz, e usa o ambiente local no ar: `cd e2e && corepack pnpm test`. Com `@celular` no nome, roda também na tela de celular.
@@ -202,7 +205,7 @@ it("RN-PED-01 recusa depois do prazo", async () => {
 
 - Tudo funciona pelo teclado, com o foco visível. Ao fechar uma janela, o foco volta para onde estava.
 - Botão só de ícone tem nome para o leitor de tela.
-- Balão não abre no toque: o que ele diz precisa estar em outro lugar também.
+- Balão não abre no toque: o que ele diz precisa estar em outro lugar também. A exceção é o `AppRowAction`, o botão de ação da linha: desligado, ele mostra o motivo no toque. No teste do navegador, toque de verdade e confira, um segundo depois, se o motivo ainda está visível.
 - A tela funciona no celular (390 px), sem rolagem lateral da página. Tabela rola por dentro.
 - A área de conteúdo responde ao espaço dela: use `@xl/main:`, não `xl:` (COR-09).
 

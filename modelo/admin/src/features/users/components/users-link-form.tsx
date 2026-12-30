@@ -5,6 +5,7 @@ import {
   useStore,
 } from "@tanstack/react-form"
 import { readApiProblem } from "@/shared/api/api-problem"
+import { ActionRequestError } from "@/shared/components/action-request-error"
 import { AppFieldLabel } from "@/shared/components/form/app-field-label"
 import { Button } from "@/shared/components/ui/button"
 import { DialogFooter } from "@/shared/components/ui/dialog"
@@ -21,7 +22,6 @@ import {
   type LinkUserValues,
   linkUserInputSchema,
 } from "../types/users.schemas"
-import { UsersRequestError } from "./users-request-error"
 
 const emptyValues: LinkUserValues = { subject: "", userName: "", userEmail: "" }
 
@@ -155,7 +155,7 @@ export function UsersLinkForm({
         ))}
       </FieldGroup>
 
-      {hasFormError && <UsersRequestError error={error} />}
+      {hasFormError && <ActionRequestError error={error} />}
 
       <DialogFooter>
         <Button
