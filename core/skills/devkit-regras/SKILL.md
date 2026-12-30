@@ -18,6 +18,7 @@ O formato e um exemplo pronto estão em [modelo.md](modelo.md). Leia antes de es
    - **Login, dinheiro ou dado pessoal:** pergunte sem esperar que peçam. Quem pode ver e mudar; o que fica registrado e por quanto tempo; por que o dado pessoal é necessário e quem pede para apagar; o que acontece com a tentativa repetida, o estorno e o centavo que sobra.
 3. **Escreva** em Rascunho. O código sai de `node .devkit/scripts/mapa.mjs proximo <PREFIXO>`. Para os casos de borda, use [casos-por-tipo.md](casos-por-tipo.md) no tipo da regra.
    - **Só o que foi pedido,** e o que falta para aquilo funcionar. Procedimento de apoio, segundo jeito de fazer e cuidado com caso raro vão para `## Fora`, uma linha cada, e a pessoa puxa se quiser. Uma tela comum cabe em umas 12 regras. Passou disso, corte ou proponha dividir em duas entregas, antes de detalhar.
+   - **Cadastro** (clientes, produtos): parta de [cadastro.md](cadastro.md), que traz as regras prontas e o que perguntar.
    - **Igual a outra tela** (páginas da lista, janela durante a gravação, falha ao gravar): uma regra só para tudo isso, que cita as de lá em `Depende de` e diz o que muda. Não reescreva.
 4. **Cérebro.** Com as regras gravadas, rode `node .devkit/scripts/mapa.mjs vizinhas <códigos>` e chame o subagente `devkit-cerebro` com os códigos, o documento e esse resultado, sem contar a sua opinião. Trate o que voltar:
    - **Conflito** e **impedimento** entram em `## Em aberto` e seguram a validação até a pessoa decidir.

@@ -255,6 +255,34 @@ describe("tipo do dado na AppTable", () => {
     )
   })
 
+  it("esconde na tela estreita só a coluna que pede", () => {
+    const wideColumns = typedColumn.columns([
+      typedColumn.accessor("name", { header: "Nome" }),
+      typedColumn.accessor("code", {
+        header: "Código",
+        meta: { type: "identifier", wideOnly: true },
+      }),
+    ])
+    // biome-ignore lint/correctness/noComponentHookFactories: componente de teste, criado uma vez neste teste.
+    function WideTable() {
+      const table = useAppTable({
+        data: [{ id: "1", name: "LojaSul", code: "PED-1", note: "-" }],
+        columns: wideColumns,
+      })
+      return <AppTable table={table} columnLabels={{}} emptyMessage="Nada." />
+    }
+    render(<WideTable />)
+
+    for (const hidden of [
+      screen.getByRole("columnheader", { name: "Código" }),
+      screen.getByRole("cell", { name: "PED-1" }),
+    ])
+      expect(hidden).toHaveClass("hidden", "@xl/main:table-cell", "w-px")
+    expect(screen.getByRole("cell", { name: "LojaSul" })).not.toHaveClass(
+      "hidden"
+    )
+  })
+
   it("deixa a coluna sem tipo como antes", () => {
     render(<TypedTable />)
 

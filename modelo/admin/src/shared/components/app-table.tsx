@@ -59,6 +59,7 @@ import {
   TooltipTrigger,
 } from "@/shared/components/ui/tooltip"
 import { useDebouncedCallback } from "@/shared/hooks/use-debounced-callback"
+import { useIsMobile } from "@/shared/hooks/use-mobile"
 import { formatNumber } from "@/shared/lib/format"
 import { PAGE_SIZES } from "@/shared/lib/page-size"
 import { cn } from "@/shared/lib/utils"
@@ -72,13 +73,17 @@ type AppColumnType =
   | "status"
   | "actions"
 
-type AppColumnMeta =
+type AppColumnMeta = (
   | {
       type: "text"
       /* A coluna principal (nome, descrição) fica com a largura que sobra. */
       main?: boolean
     }
   | { type?: Exclude<AppColumnType, "text">; main?: never }
+) & {
+  /* Some na tela estreita, para o nome e as ações caberem sem rolar. O dado continua nos detalhes. */
+  wideOnly?: boolean
+}
 
 type ColumnClassNames = { head: string; cell: string }
 
@@ -95,6 +100,12 @@ const columnClassNamesByType: Record<AppColumnType, ColumnClassNames> = {
 }
 
 function columnClassNames(meta: AppColumnMeta | undefined) {
+  const { head, cell } = widthClassNames(meta)
+  const narrow = meta?.wideOnly && "hidden @xl/main:table-cell"
+  return { head: cn(head, narrow), cell: cn(cell, narrow) }
+}
+
+function widthClassNames(meta: AppColumnMeta | undefined) {
   if (!meta?.type) return noColumnClassNames
   /* O max-w-0 deixa a célula principal encolher abaixo do texto, para que um nome longo seja cortado. */
   if (meta.type === "text" && meta.main)
@@ -297,11 +308,14 @@ function AppTableColumnToggle<TData extends RowData>({
   table: AppTableInstance<TData>
   columnLabels: Record<string, string>
 }) {
+  const isMobile = useIsMobile()
   const hideable = table
     .getAllColumns()
     .filter(
       (column) =>
-        typeof column.accessorFn !== "undefined" && column.getCanHide()
+        typeof column.accessorFn !== "undefined" &&
+        column.getCanHide() &&
+        !(isMobile && column.columnDef.meta?.wideOnly)
     )
 
   if (hideable.length === 0) return null

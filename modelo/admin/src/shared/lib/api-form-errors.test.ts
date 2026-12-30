@@ -1,4 +1,4 @@
-import { FieldApi, FormApi } from "@tanstack/react-form"
+import { type AnyFormApi, FieldApi, FormApi } from "@tanstack/react-form"
 import { HTTPError } from "ky"
 import { describe, expect, it } from "vitest"
 import { hasApiFieldErrors, markApiFieldErrors } from "./api-form-errors"
@@ -16,9 +16,13 @@ function refusal(status: number, body: object) {
 
 const values = { name: "Ana", isActive: true }
 
+/* Sem o onSubmitMeta, o tipo do FormApi avulso não encaixa no AnyFormApi; o useForm das telas encaixa. */
+const newForm = () =>
+  new FormApi({ defaultValues: values }) as unknown as AnyFormApi
+
 describe("erros da API no formulário", () => {
   it("a mensagem vai para o campo que a causou", () => {
-    const form = new FormApi({ defaultValues: values })
+    const form = newForm()
     form.mount()
     const field = new FieldApi({ form, name: "name" })
     field.mount()
@@ -36,7 +40,7 @@ describe("erros da API no formulário", () => {
   })
 
   it("campo que o formulário não tem, ou falha sem campo, fica para o aviso geral", () => {
-    const form = new FormApi({ defaultValues: values })
+    const form = newForm()
     const otherField = refusal(400, { errors: { Phone: ["Informe."] } })
 
     for (const error of [otherField, new TypeError("Failed to fetch")]) {

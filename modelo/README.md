@@ -41,19 +41,21 @@ Só o painel, sem Docker e com dados de mentira: `corepack pnpm dev:mock` na pas
 
 ## Criar código
 
-```
-node scripts/new-module.mjs --help
-node scripts/new-use-case.mjs --help
-```
+Quem roda é a IA, seguindo os padrões. Cada um explica as opções com `--help`:
 
-O primeiro cria um módulo na API; o segundo, uma ação dentro dele, já com o teste. O `docs/padroes/back.md` mostra o passo a passo.
+| Comando | O que cria |
+|---|---|
+| `node scripts/new-cadastro.mjs` | um cadastro inteiro: API, telas, testes e o item no menu |
+| `node scripts/new-module.mjs` | um módulo na API |
+| `node scripts/new-use-case.mjs` | uma ação dentro do módulo, já com o teste |
+| `node scripts/api-sync.mjs` | a migração do banco e o contrato entre a API e o painel |
 
 ## Documentos
 
 - `docs/regras`: o que o sistema faz. As regras do login e dos usuários vieram do modelo e esperam a validação de quem é dono do produto.
 - `docs/constitution.md`: o que não se negocia.
 - `docs/design/identidade.md`: a aparência.
-- `docs/padroes`: como se escreve o código.
+- `docs/padroes`: como se escreve o código e como as telas se comportam.
 
 ## O que ainda não vem pronto
 

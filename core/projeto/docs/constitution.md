@@ -23,7 +23,7 @@ O que vale em todo o projeto e não se negocia em cada entrega. Curto de propós
 
 ## Técnica
 
-11. Back em .NET, front em React na pasta `admin`, banco PostgreSQL. Trocar uma peça é decisão da pessoa.
+11. Back em .NET, front em React na pasta `admin`, com telas em shadcn/ui, e banco PostgreSQL. Componente visual sai do shadcn/ui ou se monta com as peças dele, sem outra biblioteca de tela. Trocar uma peça é decisão da pessoa.
 12. Só ferramenta gratuita. O que pode gerar cobrança se pergunta antes.
 13. A mudança no banco é por migração, que roda duas vezes sem estragar e não apaga dado sem o ok da pessoa.
 14. A solução mais simples que atende a regra. Peça nova só quando a que existe não serve, com o motivo no plano.

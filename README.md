@@ -40,22 +40,20 @@ Para aprovar, digite só `aprovado`. Texto, layout ou erro que não muda regra v
 
 ## Começar
 
-**1. Crie o projeto.** Na pasta do devkit:
+Você só conversa. Quem roda os comandos é a IA.
 
-```bash
-node bin/devkit.mjs novo ../gestao-de-pedidos --produto "Gestão de Pedidos" --artigo a
-```
-
-**2. Ponha no ar.** Na pasta do projeto novo:
-
-```bash
-node scripts/ambiente.mjs subir
-```
-
-**3. Peça a primeira tela.** Abra o Claude Code na mesma pasta:
+**1. Crie o projeto.** Abra o Claude Code na pasta do devkit e peça:
 
 ```text
-/devkit-regras tela de pedidos: registrar, listar e cancelar em até 24 horas
+cria um projeto novo chamado Gestão de Pedidos
+```
+
+Ele cria a pasta, põe o sistema no ar e abre no navegador.
+
+**2. Peça a primeira tela.** Abra o Claude Code na pasta do projeto novo e diga o que precisa:
+
+```text
+quero um cadastro de clientes com telefone e CPF
 ```
 
 Ele pergunta o que falta decidir, uma coisa por vez, sempre com uma recomendação. Dali em diante, ele diz qual é o próximo passo.
@@ -64,7 +62,12 @@ Ele pergunta o que falta decidir, uma coisa por vez, sempre com uma recomendaç�
 > Precisa do Node 24 com `corepack`, do git, do Docker e do Claude Code. Para compilar a API fora do Docker, do SDK do .NET 10.0.405 ou mais novo da linha 10.0.4xx.
 
 <details>
-<summary><b>Opções do <code>novo</code></b></summary>
+<summary><b>Os comandos por trás, e as opções</b></summary>
+
+```bash
+node bin/devkit.mjs novo ../gestao-de-pedidos --produto "Gestão de Pedidos" --artigo a
+cd ../gestao-de-pedidos && node scripts/ambiente.mjs subir
+```
 
 - `--artigo a` é para nome feminino ("a Gestão de Pedidos"); sem ele, os textos dizem "o".
 - A pasta pode ser nova ou o clone de um repositório que acabou de nascer no GitHub.
@@ -75,7 +78,7 @@ Ele pergunta o que falta decidir, uma coisa por vez, sempre com uma recomendaç�
 <details>
 <summary><b>Instalar num projeto que já existe</b></summary>
 
-O projeto precisa ser um repositório do git.
+O projeto precisa ser um repositório do git. Peça "põe o devkit no projeto X", ou rode:
 
 ```bash
 node bin/devkit.mjs instalar <pasta do projeto> --produto "Nome"
@@ -91,8 +94,9 @@ O projeto nasce em poucos segundos e já roda.
 
 | Parte | O que tem |
 |---|---|
-| API | .NET 10 com PostgreSQL, auditoria e geradores de módulo e de caso de uso |
-| Painel | React, com a tela de usuários, no computador e no celular |
+| Cadastro | clientes, produtos ou o que for: lista com busca e filtros, novo, detalhes, editar e excluir, com testes, num comando que a IA roda |
+| API | .NET 10 com PostgreSQL e auditoria |
+| Painel | React com shadcn/ui, menu em grupos e a tela de usuários, no computador e no celular |
 | Login | Keycloak com a cara do projeto e senha nova por e-mail |
 | Testes | da API, do painel e no navegador |
 | Processo | o devkit instalado, com as travas ligadas |

@@ -1,7 +1,7 @@
-// A prova do projeto inicial: cria um projeto do zero, roda todos os testes dele, sobe o ambiente, usa o sistema no
-// navegador e experimenta os geradores de código. Apaga tudo no fim; se algo falhar, a pasta fica para olhar.
+// A prova do projeto inicial: cria um projeto do zero, põe dois cadastros nele, roda todos os testes, sobe o ambiente, usa
+// o sistema no navegador e experimenta os outros geradores de código. Apaga tudo no fim; se algo falhar, a pasta fica para olhar.
 //   node provas/projeto/rodar.mjs
-// Precisa do Docker aberto, do SDK do .NET e do Chromium do Playwright. Leva uns cinco minutos.
+// Precisa do Docker aberto, do SDK do .NET e do Chromium do Playwright. Leva uns sete minutos.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -41,6 +41,22 @@ console.log(`Projeto criado em ${projeto} (${segundos(inicio)}).`);
 if (avisos.length || !commit) {
   falhas++;
   console.log(`FALHOU  criação: ${avisos.join(' ')}`);
+}
+
+// Um cadastro com módulo só dele e outro, feminino e com nome composto, num módulo com outro nome. Entram antes de tudo: os
+// testes, o ambiente e o navegador abaixo já rodam com eles.
+async function cadastros() {
+  for (const args of [
+    ['Customer', '--singular', 'cliente', '--plural', 'clientes', '--icone', 'UsersIcon'],
+    ['PaymentMethod', '--module', 'Finance', '--singular', 'forma de pagamento', '--plural', 'formas de pagamento', '--feminino'],
+  ]) if (!(await script(`cadastro: ${args[0]}`, 'new-cadastro.mjs', ...args))) return false;
+  return (await script('migrações e contrato dos cadastros', 'api-sync.mjs', '--migration', 'Customers', 'AddCustomers', '--migration', 'Finance', 'AddPaymentMethods'))
+    // Sem a trava do commit: aqui se prova o modelo, não o processo, que tem os testes dele em tests/.
+    && passo('cadastros gravados no git', 'sh', ['-c', 'git add -A && git commit --no-verify -qm "feat: cadastros da prova"']);
+}
+if (!(await cadastros())) {
+  console.log(`A pasta ficou em ${projeto}.`);
+  process.exit(1);
 }
 
 async function noNavegador() {

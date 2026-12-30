@@ -124,7 +124,7 @@ function EntityPluralTableView({
             label={columnLabels.createdAt}
           />
         ),
-        meta: { type: "datetime" },
+        meta: { type: "datetime", wideOnly: true },
         cell: ({ getValue }) => formatDateTime(getValue()),
       }),
       column.display({

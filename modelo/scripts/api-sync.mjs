@@ -5,12 +5,13 @@
 // Uso (da raiz):
 //   node scripts/api-sync.mjs                                    só o contrato
 //   node scripts/api-sync.mjs --migration Customers AddCustomers  a migração do módulo e o contrato
+// O --migration se repete quando a mudança pega mais de um módulo: o contrato sai uma vez só.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { GeneratorError, modulePaths, UsageError } from './lib/api-templates.mjs';
 import { at, exists, main } from './lib/api-templates-dotnet.mjs';
 
-const USAGE = 'Uso: node scripts/api-sync.mjs [--migration <Módulo> <Nome>]\nEx.: node scripts/api-sync.mjs --migration Customers AddCustomers';
+const USAGE = 'Uso: node scripts/api-sync.mjs [--migration <Módulo> <Nome>]...\nEx.: node scripts/api-sync.mjs --migration Customers AddCustomers';
 const DOCUMENT = 'back/artifacts/openapi.json';
 
 function run(what, command, args, { cwd, env = {} }) {
@@ -30,13 +31,16 @@ main((argv) => {
     console.log(USAGE);
     return 0;
   }
-  const [option, module, name, ...rest] = argv;
-  if (argv.length && (option !== '--migration' || !/^[A-Z]\w+$/.test(module ?? '') || !/^[A-Z]\w+$/.test(name ?? '') || rest.length)) throw new UsageError(USAGE);
+  const migrations = [];
+  for (let index = 0; index < argv.length; index += 3) {
+    const [option, module, name] = argv.slice(index, index + 3);
+    if (option !== '--migration' || !/^[A-Z]\w+$/.test(module ?? '') || !/^[A-Z]\w+$/.test(name ?? '')) throw new UsageError(USAGE);
+    if (!exists(modulePaths(module).folder)) throw new GeneratorError(`${modulePaths(module).folder} não existe. Informe o módulo sem o prefixo Module. (Customers).`);
+    migrations.push({ module, name });
+  }
 
-  if (module) {
-    const { folder } = modulePaths(module);
-    if (!exists(folder)) throw new GeneratorError(`${folder} não existe. Informe o módulo sem o prefixo Module. (Customers).`);
-    run('Ferramentas do .NET', 'dotnet', ['tool', 'restore'], { cwd: 'back' });
+  if (migrations.length) run('Ferramentas do .NET', 'dotnet', ['tool', 'restore'], { cwd: 'back' });
+  for (const { module, name } of migrations) {
     run(`Migração ${name} em Module.${module}`, 'dotnet', ['ef', 'migrations', 'add', name, '--project', `src/modules/Module.${module}`,
       '--startup-project', 'src/hosts/Host.Api', '--context', `${module}DbContext`, '--output-dir', 'Migrations'], { cwd: 'back' });
   }
@@ -48,8 +52,7 @@ main((argv) => {
   if (!exists(DOCUMENT)) throw new GeneratorError('O teste rodou, mas não gravou o contrato.');
   run('Tipos do painel', 'corepack', ['pnpm', 'api:types'], { cwd: 'admin' });
 
-  console.log(module
-    ? `\nRevise a migração em back/src/modules/Module.${module}/Migrations/ (NET-52) e confira os tipos: corepack pnpm typecheck, em admin/.`
-    : '\nConfira os tipos: corepack pnpm typecheck, em admin/.');
+  const folders = migrations.map(({ module }) => `back/src/modules/Module.${module}/Migrations/`);
+  console.log(`\n${folders.length ? `Revise a migração em ${folders.join(' e em ')} (NET-52). ` : ''}Confira os tipos: corepack pnpm typecheck, em admin/.`);
   return 0;
 });

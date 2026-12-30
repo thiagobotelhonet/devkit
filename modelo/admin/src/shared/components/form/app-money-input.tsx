@@ -20,7 +20,7 @@ const currencySymbol = new Intl.NumberFormat(appConfig.locale, {
 const textOf = (value: number | null) =>
   value === null || Number.isNaN(value) ? "" : formatDecimal(value, moneyDigits)
 
-/* Campo de dinheiro: a pessoa digita como quiser, e ao sair o valor aparece como 1.234,50 (FMT-02). Texto que não é
+/* Campo de dinheiro: a pessoa digita como quiser, e ao sair o valor aparece como 1.234,50. Texto que não é
    valor, ou com mais de duas casas, chega como NaN, para o esquema recusar em vez de o campo apagar o que foi digitado. */
 export function AppMoneyInput({
   value,

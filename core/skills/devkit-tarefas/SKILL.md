@@ -23,6 +23,7 @@ A lista do que construir, na ordem, em `tarefas.md`. É por ela que outra sessã
    - Cada tarefa termina com o sistema funcionando e vira um commit. A que não cabe numa frase são duas.
    - Tarefa que mexe com regra tem o código dela e `+ teste`. As outras levam `[técnica]`.
    - **API e tela andam ao mesmo tempo.** A primeira tarefa deixa prontos o módulo, as rotas com os formatos de pedido e resposta, ainda sem a regra, e o contrato do painel. Dali, tarefa da API só depende de tarefa da API, e tarefa da tela, só de tarefa da tela, que testa com a simulação. O teste no navegador fecha as duas frentes.
+   - **Cadastro:** a T01 `[técnica]` roda o gerador do projeto, quando houver, e já entrega a API, as telas e os testes do padrão. Depois, uma tarefa por campo ou regra que foge dele, e a última `[técnica]` faz a migração e o contrato, com os campos prontos. Não crie tarefa para o que o gerador traz.
    - `[P]` só quando as vizinhas `[P]` não mexem nos mesmos arquivos.
    - Primeiro o que prova o risco maior do plano. Regra P1 antes de P2.
    - Só o que o plano pede. Arrumação de código alheio não entra.
