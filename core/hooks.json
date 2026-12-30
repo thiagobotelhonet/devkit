@@ -1,0 +1,6 @@
+[
+  { "evento": "SessionStart", "script": "sessao.mjs", "timeout": 15 },
+  { "evento": "UserPromptSubmit", "script": "aprovado.mjs", "timeout": 15 },
+  { "evento": "PreToolUse", "matcher": "Edit|Write|MultiEdit|NotebookEdit", "script": "trava-codigo.mjs", "timeout": 20 },
+  { "evento": "PreToolUse", "matcher": "Bash|mcp__.*(create|merge)_pull_request", "script": "trava-comando.mjs", "timeout": 20 }
+]

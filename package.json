@@ -1,0 +1,12 @@
+{
+  "name": "devkit",
+  "version": "0.1.0",
+  "description": "Processo de desenvolvimento para o Claude Code: da regra de negócio à PR, com qualidade e agilidade.",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "bin": { "devkit": "bin/devkit.mjs" },
+  "files": ["bin/", "src/", "core/"],
+  "engines": { "node": ">=24" },
+  "scripts": { "test": "node --test \"tests/**/*.test.mjs\"" }
+}

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Trava do devkit no commit: código sem plano e tarefas aprovados não entra, por qualquer caminho que tenha sido escrito.
+raiz=$(git rev-parse --show-toplevel) || exit 1
+cd "$raiz" || exit 1
+exec node .devkit/scripts/entrega.mjs pre-commit > /dev/null
