@@ -36,7 +36,9 @@ export function motivoDaBarreira(texto, podePr) {
       const sub = args.find((a, k) => !a.startsWith('-') && !/^-[cC]$/.test(args[k - 1] ?? ''));
       if ((sub === 'commit' || sub === 'push' || sub === 'merge') && args.includes('--no-verify')) return 'a conferência do commit não se pula. Corrija o que ela apontou ou mostre à pessoa.';
       if (sub === 'commit' && args.some((a) => /^-[a-zA-Z]*n[a-zA-Z]*$/.test(a) && !/^-[a-zA-Z]*[mFCc]./.test(a))) return 'a conferência do commit não se pula (-n é --no-verify).';
-      if (/core\.hookspath/i.test(args.join(' ')) && !(sub === 'config' && args.includes('--get'))) return 'os hooks do git do devkit não se desligam.';
+      // Ler onde os hooks estão pode: git config core.hooksPath, sem valor depois.
+      const soLe = sub === 'config' && (args.includes('--get') || (/^core\.hookspath$/i.test(args.at(-1)) && !args.some((a) => /^--(unset|add|replace|edit|remove)/.test(a)) && !args.includes('unset')));
+      if (/core\.hookspath/i.test(args.join(' ')) && !soLe) return 'os hooks do git do devkit não se desligam.';
     }
     if ([...palavras.variaveis, ...args].some((a) => /^GIT_CONFIG_|core\.hookspath/i.test(a)) && nome !== 'git') return 'os hooks do git do devkit não se desligam.';
     if (DO_LIVRO.test([...palavras.variaveis, ...palavras].join(' ')) && !SO_LEEM.has(nome) && !(nome === 'git' && GIT_COM_LIVRO.has(semOpcoes[0]))) return 'a aprovação é da pessoa: ela digita "aprovado", e o hook registra.';

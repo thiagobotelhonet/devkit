@@ -65,9 +65,11 @@ test('ninguém além da pessoa mexe no livro e nas travas', (t) => {
     'git commit -nm x',
     'git -c core.hooksPath=/dev/null commit -m x',
     'git config core.hooksPath /tmp',
+    'git config --unset core.hooksPath',
+    'git config unset core.hooksPath',
   ])
     assert.ok(motivoDaBarreira(comando, () => ({ ok: true })), comando);
-  for (const comando of ['cat docs/aprovacoes.jsonl', 'git add docs/aprovacoes.jsonl', 'git commit -m "sem --no-verify"', 'git config --get core.hooksPath', 'git commit -m "nova conferência"', 'pnpm test']) assert.equal(motivoDaBarreira(comando, () => ({ ok: true })), null, comando);
+  for (const comando of ['cat docs/aprovacoes.jsonl', 'git add docs/aprovacoes.jsonl', 'git commit -m "sem --no-verify"', 'git config --get core.hooksPath', 'git config core.hooksPath', 'git commit -m "nova conferência"', 'pnpm test']) assert.equal(motivoDaBarreira(comando, () => ({ ok: true })), null, comando);
 
   assert.equal(p.rodar('echo x >> docs/aprovacoes.jsonl').saida, 2);
 
