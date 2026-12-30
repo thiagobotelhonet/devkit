@@ -1,0 +1,81 @@
+// A prova do projeto inicial: cria um projeto do zero, roda todos os testes dele, sobe o ambiente, usa o sistema no
+// navegador e experimenta os geradores de código. Apaga tudo no fim; se algo falhar, a pasta fica para olhar.
+//   node provas/projeto/rodar.mjs
+// Precisa do Docker aberto, do SDK do .NET e do Chromium do Playwright. Leva uns cinco minutos.
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { novo } from '../../src/novo.mjs';
+
+const raiz = mkdtempSync(join(tmpdir(), 'devkit-prova-'));
+const projeto = join(raiz, 'projeto');
+const inicio = Date.now();
+const segundos = (desde) => `${Math.round((Date.now() - desde) / 1000)} s`;
+let falhas = 0;
+
+/** Um passo: mostra o resumo quando passa e o fim da saída quando falha. */
+function passo(titulo, comando, args, { pasta = '.', resumo } = {}) {
+  const comeco = Date.now();
+  return new Promise((ok) => {
+    const filho = spawn(comando, args, { cwd: join(projeto, pasta), env: { ...process.env, DOTNET_NOLOGO: '1', DOTNET_CLI_TELEMETRY_OPTOUT: '1', DOTNET_CLI_UI_LANGUAGE: 'en' } });
+    let saida = '';
+    for (const canal of [filho.stdout, filho.stderr]) canal.on('data', (parte) => (saida += parte));
+    filho.on('error', (erro) => (saida += erro.message));
+    filho.on('close', (codigo) => {
+      const passou = codigo === 0;
+      if (!passou) falhas++;
+      console.log(`${passou ? 'PASSOU' : 'FALHOU'}  ${titulo} (${segundos(comeco)})${passou && resumo ? `: ${resumo(saida)}` : ''}`);
+      if (!passou) console.log(saida.trim().split('\n').slice(-40).join('\n'));
+      ok(passou);
+    });
+  });
+}
+const script = (titulo, nome, ...args) => passo(titulo, process.execPath, [`scripts/${nome}`, ...args]);
+const somaDotnet = (saida) => `${[...saida.matchAll(/Passed:\s+(\d+)/g)].reduce((soma, m) => soma + Number(m[1]), 0)} testes`;
+const achado = (padrao) => (saida) => saida.match(padrao)?.[0].trim().replace(/\s+/g, ' ') ?? '';
+
+const { nomes, avisos, commit } = novo(projeto, { produto: 'Prova Completa' });
+const solucao = `${nomes.pascal}.slnx`;
+console.log(`Projeto criado em ${projeto} (${segundos(inicio)}).`);
+if (avisos.length || !commit) {
+  falhas++;
+  console.log(`FALHOU  criação: ${avisos.join(' ')}`);
+}
+
+async function noNavegador() {
+  const pronto = (await script('ambiente local no ar', 'ambiente.mjs', 'subir')) && (await passo('pacotes do e2e', 'corepack', ['pnpm', 'install', '--frozen-lockfile'], { pasta: 'e2e' }));
+  if (!pronto) return;
+  await script('login de ponta a ponta', 'smoke-oidc.mjs', '--web');
+  await passo('testes no navegador', 'corepack', ['pnpm', 'test'], { pasta: 'e2e', resumo: achado(/\d+ passed.*/) });
+}
+
+await Promise.all([
+  passo('testes do back', 'dotnet', ['test', solucao], { pasta: 'back', resumo: somaDotnet }),
+  passo('testes dos scripts', process.execPath, ['--test', 'scripts/tests/*.test.mjs'], { resumo: achado(/pass \d+/) }),
+  noNavegador(),
+]);
+await passo('nada mudou no git depois de tudo rodar', 'sh', ['-c', 'test -z "$(git status --porcelain)" || { git status --short; exit 1; }']);
+await script('ambiente parado', 'ambiente.mjs', 'parar');
+
+// Os dois tipos de módulo, cada um com uma escrita e uma leitura. O de negócio não sobe a API sozinho (docs/padroes/back.md),
+// por isso só os testes que não a sobem rodam aqui.
+async function geradores() {
+  for (const args of [
+    ['new-module.mjs', 'ProofSettings', '--kind', 'platform'], ['new-module.mjs', 'ProofOrders', '--kind', 'business', '--screen', 'proof-orders.list'],
+    ['new-use-case.mjs', 'ProofSettings', 'RenameProofSetting', '--write'], ['new-use-case.mjs', 'ProofSettings', 'GetProofSetting', '--read'],
+    ['new-use-case.mjs', 'ProofOrders', 'CancelProofOrder', '--write'], ['new-use-case.mjs', 'ProofOrders', 'GetProofOrder', '--read'],
+  ]) if (!(await script(`gerador: ${args.slice(0, 3).join(' ')}`, ...args))) return;
+  if (!(await passo('o código gerado compila', 'dotnet', ['build', solucao], { pasta: 'back' }))) return;
+  await Promise.all(['Tests.Unit', 'Tests.Architecture'].map((t) => passo(`${t} com o código gerado`, 'dotnet', ['test', `tests/${t}`, '--no-build'], { pasta: 'back', resumo: somaDotnet })));
+}
+await Promise.all([passo('admin: estilo, contraste, tipos, testes e build', 'corepack', ['pnpm', 'verify'], { pasta: 'admin', resumo: achado(/Tests\s+\d+ passed/) }), geradores()]);
+
+console.log(`\n${falhas ? `${falhas} passo(s) falharam` : 'Tudo passou'} em ${segundos(inicio)}.`);
+await script('ambiente apagado', 'ambiente.mjs', 'apagar', '--sim');
+if (falhas) console.log(`A pasta ficou em ${projeto}.`);
+else {
+  rmSync(raiz, { recursive: true, force: true });
+  for (const args of [['image', 'rm', `${nomes.slug}-local:local`], ['volume', 'rm', `${nomes.slug}-m2`]]) spawn('docker', args, { stdio: 'ignore' });
+}
+process.exitCode = falhas ? 1 : 0;

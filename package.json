@@ -6,7 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "bin": { "devkit": "bin/devkit.mjs" },
-  "files": ["bin/", "src/", "core/"],
+  "files": ["bin/", "src/", "core/", "modelo/"],
   "engines": { "node": ">=24" },
   "scripts": { "test": "node --test \"tests/**/*.test.mjs\"" }
 }

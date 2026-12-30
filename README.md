@@ -22,9 +22,21 @@ Para aprovar, digite só `aprovado`. Texto, layout ou erro que não muda regra v
 
 **O cérebro:** cada regra é ligada às outras, ao plano, às tarefas e aos testes que nasceram dela. `node .devkit/scripts/mapa.mjs pagina` gera o mapa para abrir no navegador.
 
-## Instalar num projeto
+## Criar um projeto do zero
 
-Precisa do Node 24, do git e do Claude Code. O projeto precisa ser um repositório do git.
+```
+node bin/devkit.mjs novo <pasta> --produto "Gestão de Pedidos"
+```
+
+Em poucos segundos sai um projeto que já roda: API em .NET 10, painel em React, PostgreSQL, login pelo Keycloak com senha nova por e-mail, tela de usuários, auditoria, testes, e o devkit instalado. Na pasta dele, `node scripts/ambiente.mjs subir` põe tudo no ar.
+
+Precisa do Node 24 com `corepack`, do git, do Docker e do Claude Code. Para compilar a API fora do Docker, do SDK do .NET 10.0.405 ou mais novo da linha 10.0.4xx.
+
+A pasta pode ser nova ou o clone de um repositório que acabou de nascer no GitHub. Cada projeto ganha 100 portas próprias, tiradas do nome; se baterem com as de outro, `--portas 24000` escolhe.
+
+## Instalar num projeto que já existe
+
+O projeto precisa ser um repositório do git.
 
 ```
 node bin/devkit.mjs instalar <pasta do projeto> --produto "Nome"
@@ -40,11 +52,14 @@ O mesmo comando atualiza. O que é do kit (`.devkit/`, `.claude/skills/devkit-*`
 | `core/hooks`, `core/git-hooks` | as travas e o registro do ok |
 | `core/scripts` | as conferências exatas |
 | `core/projeto` | o que nasce em cada projeto: constitution, identidade visual, `CLAUDE.md` |
-| `src`, `bin` | o instalador |
+| `modelo` | o projeto que o `novo` copia, com o nome de exemplo "Devkit Produto" |
+| `src`, `bin` | o `novo` e o `instalar` |
 | `tests` | `npm test`, sem dependência nenhuma |
-| `provas` | defeitos plantados para experimentar os revisores de verdade: `node provas/cerebro/rodar.mjs` e `node provas/entrega/rodar.mjs` |
+| `provas` | defeitos plantados para experimentar os revisores de verdade (`node provas/cerebro/rodar.mjs` e `node provas/entrega/rodar.mjs`) e o projeto inicial de ponta a ponta (`node provas/projeto/rodar.mjs`) |
 
 Mudou uma skill ou um revisor: rode a prova dele e compare com o `gabarito.md`.
+
+Mudou o `modelo`: rode a prova do projeto. O modelo compila e roda ali mesmo, sem o `novo`: `cd modelo/back && dotnet test DevkitProduto.slnx` e `cd modelo/admin && corepack pnpm verify`. Saiu correção de segurança do .NET: suba juntos `modelo/back/Directory.Packages.props`, `global.json`, `.config/dotnet-tools.json` e o `Dockerfile` da API.
 
 ## Limite das travas
 
