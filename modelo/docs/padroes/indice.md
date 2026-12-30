@@ -1,6 +1,6 @@
 # Índice dos códigos
 
-O que significa cada código citado nos comentários do código. Regra de negócio (`RN-...`) está em `docs/regras/`. Como fazer está em [back.md](back.md) e [admin.md](admin.md).
+O que significa cada código citado nos comentários do código. Regra de negócio (`RN-...`) está em `docs/regras/`. Como fazer está em [back.md](back.md) e [admin.md](admin.md), e como a tela se comporta, em [telas.md](telas.md). Segurança está em [seguranca.md](seguranca.md).
 
 Código novo no código ganha uma linha aqui. Código que ninguém mais cita sai.
 
@@ -76,6 +76,12 @@ Código novo no código ganha uma linha aqui. Código que ninguém mais cita sai
 | EXT-07 | a ação da trilha é declarada antes de gravar; endpoint administrativo usa `WithActionName` |
 | EXT-10 | limite de requisições próprio é uma política com nome, aplicada no endpoint |
 
+## A01 a A10 · Segurança
+
+| Código | O que decide |
+|---|---|
+| A01 a A10 | as dez falhas da OWASP, edição 2025; cada uma tem a sua seção em [seguranca.md](seguranca.md) |
+
 ## SAP e TAP · Acesso no back
 
 | Código | O que decide |
@@ -95,6 +101,7 @@ Código novo no código ganha uma linha aqui. Código que ninguém mais cita sai
 | API-09 | o `loader` dispara a consulta e não espera a API |
 | API-11 | o esquema Zod é comparado com o contrato gerado da API |
 | API-12 | sem rede, leitura com dado guardado não dá erro, e gravação não espera |
+| API-14 | o aviso e o cache ficam na gravação, e valem para quem já saiu da tela |
 | API-16 | 401 do servidor do front é sessão encerrada; 401 da API é conta sem acesso |
 
 ## CMP e COR · Componentes e cores
@@ -102,7 +109,7 @@ Código novo no código ganha uma linha aqui. Código que ninguém mais cita sai
 | Código | O que decide |
 |---|---|
 | CMP-01 | não editar à mão os componentes do shadcn, em `ui/` |
-| CMP-02 | peça visual vem do shadcn, não de elemento HTML puro |
+| CMP-02 | peça visual vem do shadcn/ui, não de HTML puro nem de outra biblioteca |
 | CMP-03 | compor com `render`, nunca com `asChild` |
 | CMP-04 | peça usada por mais de um módulo vira `app-*` em `shared`, que não importa módulo |
 | CMP-07 | a cor nunca é o único sinal |
@@ -161,16 +168,18 @@ Código novo no código ganha uma linha aqui. Código que ninguém mais cita sai
 | SEG-05 | sair encerra a sessão no Keycloak antes da sessão do sistema |
 | SEG-06 | sair numa aba tira as outras |
 
-## TAB e TST · Tabelas e testes do front
+## DET, TAB e TST · Detalhes, tabelas e testes do front
 
 | Código | O que decide |
 |---|---|
+| DET-01 | os detalhes têm os campos do formulário, na mesma ordem e nos mesmos blocos |
 | TAB-03 | a página anterior fica na tela enquanto a nova carrega |
 | TAB-04 | o tipo do dado decide o alinhamento da coluna |
 | TAB-05 | a largura segue o conteúdo, e a coluna principal ocupa o resto |
 | TAB-06 | texto longo é cortado numa linha, com o inteiro no balão |
 | TAB-08 | a tabela trata vazio, carregando e erro; falha ao atualizar mantém o dado |
 | TAB-09 | linhas por página ficam no endereço, com limites |
+| TAB-12 | lista vazia diz por que está vazia e dá a saída |
 | TST-04 | sem limpeza manual entre testes |
 | TST-06 | o teste troca a rede, não a função que chama a API |
 | TST-09 | página é testada pela rota de verdade |

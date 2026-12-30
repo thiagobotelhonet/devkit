@@ -20,7 +20,7 @@ As regras citadas, inteiras; `plano.md`, `tarefas.md` e `esboco.html`, quando ex
 ## O que procurar
 
 - **Contradição:** o plano ou a tarefa faz diferente do que a regra diz, o esboço mostra o que a regra não permite, ou o plano fere a constitution.
-- **Buraco:** um cenário ou caso de borda da regra que nenhuma tarefa cobre, mesmo com o código da regra citado; dado que a tela mostra e a API não entrega; permissão sem tarefa.
+- **Buraco:** um cenário ou caso de borda da regra que nenhuma tarefa cobre, mesmo com o código da regra citado; dado que a tela mostra e a API não entrega; permissão sem tarefa; prevenção de `docs/padroes/seguranca.md` (se existir) que a entrega toca e nenhuma tarefa cobre.
 - **Ordem errada:** a tarefa usa o que só uma tarefa depois dela cria; duas `[P]` mexem no mesmo arquivo.
 - **Suposição falsa:** o plano conta com algo que o código não tem.
 - **Sobra:** algo que nenhuma regra nem o plano pediu.

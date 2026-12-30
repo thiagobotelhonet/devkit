@@ -45,7 +45,7 @@ internal sealed class RegisterUserUseCase(IdentityDbContext db, IOptions<OidcOpt
     {
         var issuer = oidc.Value.Authority;
         if (await db.Users.IgnoreQueryFilters().AnyAsync(x => x.Issuer == issuer && x.Subject == request.Subject, ct))
-            return Error.Conflict("Identity.AlreadyLinked", "Identidade já vinculada.");
+            return Error.Conflict("Identity.AlreadyLinked", "Identidade já vinculada.") with { Field = "subject" };
         using var auditAction = auditActions.Declare(new AuditAction(IdentityAuditActions.UserRegistered));
         var user = User.Create(issuer, request.Subject, request.UserName, request.UserEmail);
         db.Users.Add(user);

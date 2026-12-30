@@ -18,7 +18,8 @@ Rode quando o `identidade.md` não existir, ainda tiver `[PREENCHER]`, disser qu
 
 ## Esboço (uma vez por tela nova)
 
-1. Leia a identidade, as regras e o plano. Abra uma tela parecida que já exista: o mesmo problema tem a mesma solução em todo o sistema.
+1. Leia a identidade, as regras, o plano e, se houver, `docs/padroes/telas.md`: ele já decide menu, lista, detalhes, formulário, mensagens e celular. Abra uma tela parecida que já exista: o mesmo problema tem a mesma solução em todo o sistema.
+   - **Cadastro no padrão:** não redesenhe a lista nem as janelas. O esboço mostra só o formulário e os detalhes com os campos da regra, e o que for diferente.
 2. Faça **um** esboço em `esboco.html`, na pasta da entrega: um arquivo só, sem nada de fora, com as cores e os componentes do sistema. Mostre, na mesma página e com rótulo:
    - a tela com dados de verdade;
    - vazia, carregando e com erro, com os textos exatos das regras;

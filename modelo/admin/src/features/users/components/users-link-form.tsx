@@ -1,10 +1,4 @@
-import {
-  type AnyFormApi,
-  revalidateLogic,
-  useForm,
-  useStore,
-} from "@tanstack/react-form"
-import { readApiProblem } from "@/shared/api/api-problem"
+import { revalidateLogic, useForm, useStore } from "@tanstack/react-form"
 import { ActionRequestError } from "@/shared/components/action-request-error"
 import { AppFieldLabel } from "@/shared/components/form/app-field-label"
 import { Button } from "@/shared/components/ui/button"
@@ -16,6 +10,10 @@ import {
   FieldGroup,
 } from "@/shared/components/ui/field"
 import { Input } from "@/shared/components/ui/input"
+import {
+  hasApiFieldErrors,
+  markApiFieldErrors,
+} from "@/shared/lib/api-form-errors"
 import { focusFirstInvalidField } from "@/shared/lib/form-focus"
 import {
   type LinkUserInput,
@@ -24,31 +22,6 @@ import {
 } from "../types/users.schemas"
 
 const emptyValues: LinkUserValues = { subject: "", userName: "", userEmail: "" }
-
-/* O readApiProblem já traduz os nomes PascalCase da API para os do formulário. */
-function apiFieldMessages(error: unknown): Record<string, string> {
-  const problem = readApiProblem(error)
-  if (problem?.code === "Identity.AlreadyLinked" && problem.detail)
-    return { subject: problem.detail }
-  return Object.fromEntries(
-    Object.entries(problem?.fieldErrors ?? {})
-      .filter(([name]) => name in emptyValues)
-      .map(([name, messages]) => [name, messages.join(" ")])
-  )
-}
-
-/* Põe cada mensagem da API embaixo do campo dela, no formato { message } que o FieldError lê. */
-function markApiFieldErrors(form: AnyFormApi, error: unknown) {
-  const messages = Object.entries(apiFieldMessages(error))
-  if (messages.length === 0) return
-  form.setErrorMap({
-    onServer: {
-      fields: Object.fromEntries(
-        messages.map(([name, message]) => [name, { message }])
-      ),
-    },
-  })
-}
 
 const fields = [
   {
@@ -90,8 +63,7 @@ export function UsersLinkForm({
   })
 
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
-  const hasFormError =
-    Boolean(error) && Object.keys(apiFieldMessages(error)).length === 0
+  const hasFormError = Boolean(error) && !hasApiFieldErrors(error, emptyValues)
 
   return (
     <form

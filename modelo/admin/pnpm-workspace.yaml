@@ -40,10 +40,10 @@ overrides:
   "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1"
   # ip-address via shadcn > socks; fast-uri via shadcn > @dotenvx/dotenvx > conf > ajv; minimatch via shadcn > ts-morph >
   # @ts-morph/common, que pede o ^10. A linha 10 do minimatch não tem versão corrigida; a 11 tem a mesma API e só deixa
-  # de rodar no Node 18. Acusados como moderados e baixos pelo `pnpm audit` em 2026-12-11.
+  # de rodar no Node 18. Acusados como moderados e baixos pelo `pnpm audit` em 2026-12-11, e o minimatch de novo em 2026-12-30.
   "ip-address@<10.7.4": "^10.7.4"
   "fast-uri@>=3.0.0 <3.1.9": "^3.1.9"
-  "minimatch@>=10.0.0 <11.0.8": "^11.0.8"
+  "minimatch@>=10.0.0 <11.0.25": "^11.0.25"
   # postcss-selector-parser via shadcn: seletor montado de propósito gasta CPU demais. Moderado no `pnpm audit` de 2026-12-22.
   "postcss-selector-parser@>=7.0.0 <7.1.8": "^7.1.8"
 

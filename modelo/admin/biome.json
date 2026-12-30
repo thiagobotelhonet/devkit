@@ -54,7 +54,7 @@
       }
     },
     {
-      "includes": ["src/**", "!src/shared/components/ui/**"],
+      "includes": ["src/**", "!src/shared/components/ui/**", "!src/server.ts"],
       "linter": {
         "rules": {
           "style": { "noDefaultExport": "error" },

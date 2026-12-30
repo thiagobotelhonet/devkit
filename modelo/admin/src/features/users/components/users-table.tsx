@@ -1,5 +1,6 @@
 import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useMemo, useState } from "react"
+import { AppActiveBadge } from "@/shared/components/app-active-badge"
 import {
   AppTable,
   AppTableSkeleton,
@@ -16,7 +17,6 @@ import {
   UsersAccessDialog,
 } from "./users-access-dialog"
 import { UsersRowActions } from "./users-row-actions"
-import { UsersStatusBadge } from "./users-status-badge"
 
 const columnLabels = {
   userName: "Nome",
@@ -110,7 +110,7 @@ function UsersTableView({
       column.accessor("isActive", {
         header: "Situação",
         meta: { type: "status" },
-        cell: ({ getValue }) => <UsersStatusBadge isActive={getValue()} />,
+        cell: ({ getValue }) => <AppActiveBadge active={getValue()} />,
       }),
       column.accessor("subject", {
         header: "ID no Keycloak",

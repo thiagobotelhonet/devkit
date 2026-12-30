@@ -5,34 +5,34 @@ import { describe, expect, it } from "vitest"
 import { TooltipProvider } from "@/shared/components/ui/tooltip"
 import { AppSegmentedControl } from "./app-segmented-control"
 
-const freightTypes = [
-  { value: "CIF", label: "CIF", description: "Transporte contratado por nós" },
+const personTypes = [
+  { value: "PF", label: "PF", description: "Identificada pelo CPF" },
   {
-    value: "FOB",
-    label: "FOB",
-    description: "Transporte contratado pelo cliente",
+    value: "PJ",
+    label: "PJ",
+    description: "Identificada pelo CNPJ",
   },
 ] as const
 
-function FreightChoice({
+function PersonTypeChoice({
   disabled,
-  options = freightTypes,
+  options = personTypes,
 }: {
   disabled?: boolean
   options?: readonly {
-    value: "CIF" | "FOB"
+    value: "PF" | "PJ"
     label: string
     description?: string
     disabled?: boolean
   }[]
 }) {
-  const [value, setValue] = useState<"CIF" | "FOB">("CIF")
+  const [value, setValue] = useState<"PF" | "PJ">("PF")
 
   return (
     <>
       <AppSegmentedControl
-        id="frete"
-        aria-label="Modalidade de frete"
+        id="tipo-de-pessoa"
+        aria-label="Tipo de pessoa"
         options={options}
         value={value}
         onValueChange={setValue}
@@ -46,74 +46,70 @@ function FreightChoice({
 describe("AppSegmentedControl", () => {
   it("escolhe uma opção só, clicando no botão", async () => {
     const user = userEvent.setup()
-    render(<FreightChoice />)
+    render(<PersonTypeChoice />)
 
-    await user.click(screen.getByText("FOB"))
+    await user.click(screen.getByText("PJ"))
 
-    expect(screen.getByRole("radio", { name: "FOB" })).toBeChecked()
-    expect(screen.getByRole("radio", { name: "CIF" })).not.toBeChecked()
-    expect(screen.getByRole("status")).toHaveTextContent("FOB")
+    expect(screen.getByRole("radio", { name: "PJ" })).toBeChecked()
+    expect(screen.getByRole("radio", { name: "PF" })).not.toBeChecked()
+    expect(screen.getByRole("status")).toHaveTextContent("PJ")
   })
 
   it("troca a escolha pelas setas do teclado", async () => {
     const user = userEvent.setup()
-    render(<FreightChoice />)
+    render(<PersonTypeChoice />)
 
-    screen.getByRole("radio", { name: "CIF" }).focus()
+    screen.getByRole("radio", { name: "PF" }).focus()
     await user.keyboard("{ArrowRight}")
 
-    expect(screen.getByRole("status")).toHaveTextContent("FOB")
+    expect(screen.getByRole("status")).toHaveTextContent("PJ")
   })
 
   it("desligado não troca a escolha", async () => {
     const user = userEvent.setup()
-    render(<FreightChoice disabled />)
+    render(<PersonTypeChoice disabled />)
 
-    await user.click(screen.getByText("FOB"))
+    await user.click(screen.getByText("PJ"))
 
-    expect(screen.getByRole("status")).toHaveTextContent("CIF")
+    expect(screen.getByRole("status")).toHaveTextContent("PF")
   })
 
   it("a descrição da opção aparece no tooltip e é lida pelo leitor de tela", async () => {
     const user = userEvent.setup()
     render(
       <TooltipProvider>
-        <FreightChoice />
+        <PersonTypeChoice />
       </TooltipProvider>
     )
 
     expect(
-      screen.getByRole("radio", { name: "FOB" })
-    ).toHaveAccessibleDescription("Transporte contratado pelo cliente")
+      screen.getByRole("radio", { name: "PJ" })
+    ).toHaveAccessibleDescription("Identificada pelo CNPJ")
     // Antes do passar do mouse, só a cópia escondida que o leitor de tela lê.
-    expect(
-      screen.getAllByText("Transporte contratado pelo cliente")
-    ).toHaveLength(1)
+    expect(screen.getAllByText("Identificada pelo CNPJ")).toHaveLength(1)
 
-    await user.hover(screen.getByText("FOB"))
+    await user.hover(screen.getByText("PJ"))
 
-    expect(
-      await screen.findAllByText("Transporte contratado pelo cliente")
-    ).toHaveLength(2)
+    expect(await screen.findAllByText("Identificada pelo CNPJ")).toHaveLength(2)
   })
 
   it("opção desligada não é escolhida, e as outras continuam", async () => {
     const user = userEvent.setup()
     render(
-      <FreightChoice
+      <PersonTypeChoice
         options={[
-          { value: "CIF", label: "CIF" },
-          { value: "FOB", label: "FOB", disabled: true },
+          { value: "PF", label: "PF" },
+          { value: "PJ", label: "PJ", disabled: true },
         ]}
       />
     )
 
-    await user.click(screen.getByText("FOB"))
+    await user.click(screen.getByText("PJ"))
 
-    expect(screen.getByRole("radio", { name: "FOB" })).toHaveAttribute(
+    expect(screen.getByRole("radio", { name: "PJ" })).toHaveAttribute(
       "aria-disabled",
       "true"
     )
-    expect(screen.getByRole("status")).toHaveTextContent("CIF")
+    expect(screen.getByRole("status")).toHaveTextContent("PF")
   })
 })

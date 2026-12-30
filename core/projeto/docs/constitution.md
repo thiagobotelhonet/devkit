@@ -16,14 +16,14 @@ O que vale em todo o projeto e não se negocia em cada entrega. Curto de propós
 
 ## Segurança e dados
 
-7. Toda rota exige login e permissão. A que não exigir diz por quê no plano.
+7. Toda rota exige login e permissão. A que não exigir diz por quê no plano. As prevenções de `docs/padroes/seguranca.md`, quando o projeto tem esse documento, valem em toda entrega, e a exceção também se explica no plano.
 8. O dado de um cliente nunca aparece para outro, nem em mensagem de erro, contagem ou exportação.
 9. Dado pessoal só com motivo escrito na regra. Não vai para log, nome de arquivo nem endereço de página.
 10. Senha, chave e token ficam fora do repositório.
 
 ## Técnica
 
-11. Back em .NET, front em React na pasta `admin`, banco PostgreSQL. Trocar uma peça é decisão da pessoa.
+11. Back em .NET, front em React na pasta `admin`, com telas em shadcn/ui, e banco PostgreSQL. Componente visual sai do shadcn/ui ou se monta com as peças dele, sem outra biblioteca de tela. Trocar uma peça é decisão da pessoa.
 12. Só ferramenta gratuita. O que pode gerar cobrança se pergunta antes.
 13. A mudança no banco é por migração, que roda duas vezes sem estragar e não apaga dado sem o ok da pessoa.
 14. A solução mais simples que atende a regra. Peça nova só quando a que existe não serve, com o motivo no plano.

@@ -11,4 +11,4 @@ O caminho: `/devkit-regras` → `/devkit-plano` (com `/devkit-design` se tem tel
 
 `node .devkit/scripts/entrega.mjs estado` diz onde a entrega está e o próximo passo. Os scripts de `.devkit/` se usam, não se leem: sem argumento, cada um mostra o uso.
 
-A pessoa aprova digitando `aprovado`: as regras, o plano com o esboço, as tarefas e a PR. Uma trava barrou: siga o que ela diz e não procure outro caminho. Fale com a pessoa em português simples, uma decisão por vez, com a sua recomendação.
+Comando quem roda é você: a pessoa só conversa e aprova. Ela aprova digitando `aprovado`: as regras, o plano com o esboço, as tarefas e a PR. Uma trava barrou: siga o que ela diz e não procure outro caminho. Fale com a pessoa em português simples, uma decisão por vez, com a sua recomendação.

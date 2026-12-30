@@ -1,5 +1,6 @@
 // O ambiente local inteiro num comando: segredos e portas, tema do login, banco, Keycloak, caixa de e-mail, API e o front.
 //   node scripts/ambiente.mjs subir [--sem-front]   sobe o que falta; pode repetir quando quiser
+//   node scripts/ambiente.mjs subir --compilado     troca o front pelo compilado, igual ao publicado, no mesmo endereço
 //   node scripts/ambiente.mjs estado                diz o que está no ar e os endereços
 //   node scripts/ambiente.mjs parar                 para tudo; os dados ficam
 //   node scripts/ambiente.mjs apagar --sim          para tudo e apaga o banco e os segredos locais
@@ -54,7 +55,7 @@ function frontVivo() {
   if (!Number.isInteger(pid) || pid <= 1) return null;
   if (windows) return spawnSync('tasklist', ['/FI', `PID eq ${pid}`, '/NH'], { encoding: 'utf8' }).stdout?.includes(String(pid)) ? pid : null;
   const comando = spawnSync('ps', ['-o', 'args=', '-p', String(pid)], { encoding: 'utf8' }).stdout ?? '';
-  return /vite|pnpm/.test(comando) ? pid : null;
+  return /vite|pnpm|srvx/.test(comando) ? pid : null;
 }
 
 function pararFront() {
@@ -65,16 +66,22 @@ function pararFront() {
   return pid !== null;
 }
 
-async function subirFront(endereco) {
+/** O front compilado é o que vai para produção: servido pelo srvx, com os cabeçalhos de segurança e sem recarga ao salvar. */
+async function subirFront(endereco, { compilado }) {
+  if (compilado) pararFront();
   if (await responde(`${endereco}/login`)) {
+    if (compilado) throw new Parou(`front: já há um no ar em ${endereco}, que este comando não subiu. Pare o outro e rode de novo.`);
     if (!frontVivo()) console.log(`  front: já há um no ar em ${endereco}, que este comando não subiu`);
     else console.log('  front: já estava no ar');
     return;
   }
   pararFront();
+  if (compilado) await pnpm('front compilado', ['build'], at('admin'));
   const log = openSync(FRONT_LOG, 'w');
-  const vite = at('admin/node_modules/vite/bin/vite.js');
-  const filho = spawn(process.execPath, [vite, 'dev'], { cwd: at('admin'), detached: true, stdio: ['ignore', log, log], windowsHide: true });
+  const servidor = compilado
+    ? [at('admin/node_modules/srvx/bin/srvx.mjs'), 'serve', '--prod', '--entry', 'dist/server/server.js', '--static', '../client', '--host', 'localhost', '--port', new URL(endereco).port]
+    : [at('admin/node_modules/vite/bin/vite.js'), 'dev'];
+  const filho = spawn(process.execPath, servidor, { cwd: at('admin'), detached: true, stdio: ['ignore', log, log], windowsHide: true });
   filho.unref();
   writeFileSync(FRONT_PID, String(filho.pid));
   for (let tentativa = 0; tentativa < 90; tentativa++) {
@@ -93,7 +100,7 @@ function mostrarEnderecos(enderecos) {
   E-mails        ${enderecos.mailpit}`);
 }
 
-async function subir({ comFront }) {
+async function subir({ comFront, compilado }) {
   if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) throw new Parou('O Docker não respondeu: abra o Docker e rode de novo.');
   const inicio = Date.now();
   console.log('Subindo o ambiente local. A primeira vez baixa as imagens e demora mais.');
@@ -114,7 +121,7 @@ async function subir({ comFront }) {
   if (temaNovo && jaNoAr) await rodar('Keycloak com o tema novo', 'docker', ['compose', 'up', '-d', '--no-deps', '--force-recreate', 'keycloak']);
   await script('API e Keycloak respondendo', 'wait-local.mjs');
   await script('conta de desenvolvimento', 'bootstrap-local.mjs');
-  if (comFront) await subirFront(enderecos.front);
+  if (comFront) await subirFront(enderecos.front, { compilado });
   console.log(`\nNo ar em ${Math.round((Date.now() - inicio) / 1000)} s.`);
   mostrarEnderecos(enderecos);
   if (!comFront) console.log('\n  Falta o front: cd admin && corepack pnpm dev');
@@ -147,14 +154,14 @@ async function apagar(confirmado) {
 
 const [comando, ...opcoes] = process.argv.slice(2);
 const comandos = {
-  subir: { aceita: ['--sem-front'], faz: () => subir({ comFront: !opcoes.includes('--sem-front') }) },
+  subir: { aceita: ['--sem-front', '--compilado'], faz: () => subir({ comFront: !opcoes.includes('--sem-front'), compilado: opcoes.includes('--compilado') }) },
   estado: { aceita: [], faz: estado },
   parar: { aceita: [], faz: parar },
   apagar: { aceita: ['--sim'], faz: () => apagar(opcoes.includes('--sim')) },
 };
 const escolhido = Object.hasOwn(comandos, comando ?? '') ? comandos[comando] : null;
 if (!escolhido || opcoes.some(opcao => !escolhido.aceita.includes(opcao))) {
-  console.error('Uso: node scripts/ambiente.mjs subir [--sem-front] | estado | parar | apagar --sim');
+  console.error('Uso: node scripts/ambiente.mjs subir [--sem-front | --compilado] | estado | parar | apagar --sim');
   process.exitCode = 2;
 } else {
   try {

@@ -10,6 +10,7 @@ export function problem(
     title: string
     code?: string
     detail?: string
+    field?: string
     errors?: Record<string, string[]>
   }
 ) {

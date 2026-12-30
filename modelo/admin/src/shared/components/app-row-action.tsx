@@ -1,6 +1,7 @@
+import { createLink } from "@tanstack/react-router"
 import type { LucideIcon } from "lucide-react"
 import { useRef, useState } from "react"
-import { Button } from "@/shared/components/ui/button"
+import { Button, buttonVariants } from "@/shared/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
@@ -68,3 +69,40 @@ export function AppRowAction({
     </Tooltip>
   )
 }
+
+/* A ação da linha que muda de página é link: dá para abrir em outra aba e copiar o endereço. */
+export const AppRowLink = createLink(function RowLink({
+  label,
+  itemName,
+  icon: Icon,
+  className,
+  children: _children,
+  ...props
+}: React.ComponentProps<"a"> & {
+  label: string
+  itemName: string
+  icon: LucideIcon
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <a
+            className={cn(
+              buttonVariants({ variant: "ghost", size: "icon" }),
+              "text-muted-foreground",
+              className
+            )}
+            {...props}
+          />
+        }
+      >
+        <Icon />
+        <span className="sr-only">
+          {label}: {itemName}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )
+})

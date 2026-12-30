@@ -40,7 +40,7 @@ function AppLayout() {
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",
-          "--header-height": "calc(var(--spacing) * 12)",
+          "--header-height": "calc(var(--spacing) * 14)",
         } as React.CSSProperties
       }
     >
@@ -59,7 +59,12 @@ function AppLayout() {
         roles={user.roles}
         onSignOut={signOut}
       />
-      <SidebarInset id="main-content" tabIndex={-1} className="outline-none">
+      {/* Fundo cinza, com os blocos brancos por cima. */}
+      <SidebarInset
+        id="main-content"
+        tabIndex={-1}
+        className="bg-canvas outline-none"
+      >
         <SiteHeader />
         <div className="@container/main flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">
           <Outlet />

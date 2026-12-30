@@ -1,7 +1,7 @@
-// A prova do projeto inicial: cria um projeto do zero, roda todos os testes dele, sobe o ambiente, usa o sistema no
-// navegador e experimenta os geradores de código. Apaga tudo no fim; se algo falhar, a pasta fica para olhar.
+// A prova do projeto inicial: cria um projeto do zero, põe dois cadastros nele, roda todos os testes, sobe o ambiente, usa
+// o sistema no navegador e experimenta os outros geradores de código. Apaga tudo no fim; se algo falhar, a pasta fica para olhar.
 //   node provas/projeto/rodar.mjs
-// Precisa do Docker aberto, do SDK do .NET e do Chromium do Playwright. Leva uns cinco minutos.
+// Precisa do Docker aberto, do SDK do .NET e do Chromium do Playwright. Leva uns sete minutos.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -43,17 +43,38 @@ if (avisos.length || !commit) {
   console.log(`FALHOU  criação: ${avisos.join(' ')}`);
 }
 
-async function noNavegador() {
+// Um cadastro com módulo só dele e outro, feminino e com nome composto, num módulo com outro nome. Entram antes de tudo: os
+// testes, o ambiente e o navegador abaixo já rodam com eles.
+async function cadastros() {
+  for (const args of [
+    ['Customer', '--singular', 'cliente', '--plural', 'clientes', '--icone', 'UsersIcon'],
+    ['PaymentMethod', '--module', 'Finance', '--singular', 'forma de pagamento', '--plural', 'formas de pagamento', '--feminino'],
+  ]) if (!(await script(`cadastro: ${args[0]}`, 'new-cadastro.mjs', ...args))) return false;
+  return (await script('migrações e contrato dos cadastros', 'api-sync.mjs', '--migration', 'Customers', 'AddCustomers', '--migration', 'Finance', 'AddPaymentMethods'))
+    // Sem a trava do commit: aqui se prova o modelo, não o processo, que tem os testes dele em tests/.
+    && passo('cadastros gravados no git', 'sh', ['-c', 'git add -A && git commit --no-verify -qm "feat: cadastros da prova"']);
+}
+if (!(await cadastros())) {
+  console.log(`A pasta ficou em ${projeto}.`);
+  process.exit(1);
+}
+
+// Os testes do back criam e apagam contêineres, e a cada um o Chrome vê a rede mudar e derruba o que está carregando
+// (ERR_NETWORK_CHANGED). O ambiente sobe junto com eles, mas o navegador só começa quando eles acabam.
+async function noNavegador(back) {
   const pronto = (await script('ambiente local no ar', 'ambiente.mjs', 'subir')) && (await passo('pacotes do e2e', 'corepack', ['pnpm', 'install', '--frozen-lockfile'], { pasta: 'e2e' }));
+  await back;
   if (!pronto) return;
   await script('login de ponta a ponta', 'smoke-oidc.mjs', '--web');
   await passo('testes no navegador', 'corepack', ['pnpm', 'test'], { pasta: 'e2e', resumo: achado(/\d+ passed.*/) });
+  // O painel de desenvolvimento não manda os cabeçalhos de segurança: os mesmos testes, agora no que vai para produção.
+  if (await script('painel compilado no ar', 'ambiente.mjs', 'subir', '--compilado')) await passo('testes no navegador, painel compilado', 'corepack', ['pnpm', 'test'], { pasta: 'e2e', resumo: achado(/\d+ passed.*/) });
 }
 
+const back = passo('testes do back', 'dotnet', ['test', solucao], { pasta: 'back', resumo: somaDotnet });
 await Promise.all([
-  passo('testes do back', 'dotnet', ['test', solucao], { pasta: 'back', resumo: somaDotnet }),
   passo('testes dos scripts', process.execPath, ['--test', 'scripts/tests/*.test.mjs'], { resumo: achado(/pass \d+/) }),
-  noNavegador(),
+  noNavegador(back),
 ]);
 await passo('nada mudou no git depois de tudo rodar', 'sh', ['-c', 'test -z "$(git status --porcelain)" || { git status --short; exit 1; }']);
 await script('ambiente parado', 'ambiente.mjs', 'parar');

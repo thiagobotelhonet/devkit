@@ -32,7 +32,7 @@ Pessoas dos exemplos: Rita, administradora ("rita.souza@exemplo.com.br"); Paulo,
 
 | Conta | O que vê |
 |---|---|
-| Administrador com vínculo Ativo | a tela Usuários |
+| Administrador com vínculo Ativo | a primeira tela do menu (RN-AUT-20) |
 | Perfil Usuário, ou sem perfil | a página de conta sem acesso |
 | Sem vínculo, ou com vínculo Inativo | a página de conta sem acesso |
 | Desativada no Keycloak | o texto genérico, depois da senha certa (RN-AUT-31) |
@@ -320,7 +320,7 @@ Então a página do código pede o código do aplicativo que ela já usava
 
 ### RN-AUT-20 · Destino depois de entrar
 
-**Regra:** Depois de entrar, a pessoa volta à página que tinha pedido, com tudo o que estava no endereço, como a página da lista. Sem página pedida, vai para a primeira tela do menu, hoje Usuários. Um endereço de fora do Devkit Produto nunca pode ser destino. A página pedida se perde na aba em que a pessoa clicou em "Sair" e quando a entrada leva mais de 10 minutos.
+**Regra:** Depois de entrar, a pessoa volta à página que tinha pedido, com tudo o que estava no endereço, como a página da lista. Sem página pedida, vai para a primeira tela do menu que ela vê. Um endereço de fora do Devkit Produto nunca pode ser destino. A página pedida se perde na aba em que a pessoa clicou em "Sair" e quando a entrada leva mais de 10 minutos.
 **Quem:** Administrador
 **Prioridade:** P2
 **Status:** Rascunho
@@ -335,8 +335,8 @@ Então ela volta à tela Usuários, na página 2 da lista
 
 **Bordas**
 
-- Rita leva 11 minutos para entrar: vai para a tela Usuários na página 1.
-- Link de login que manda voltar para outro site: vai para a tela Usuários.
+- Rita leva 11 minutos para entrar: vai para a primeira tela do menu, e não para a página que tinha pedido.
+- Link de login que manda voltar para outro site: vai para a primeira tela do menu.
 
 ### RN-AUT-21 · Duração da sessão
 

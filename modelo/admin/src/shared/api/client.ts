@@ -3,7 +3,7 @@ import { z } from "zod"
 import { readApiProblem } from "./api-problem"
 
 const configuredUrl = import.meta.env.VITE_API_URL || "/api/v1/"
-/* A casca da SPA é pré-renderizada no Node, onde ainda não há window. */
+/* A casca da SPA sai do servidor, no Node, onde não há window. */
 const pageOrigin =
   typeof window === "undefined" ? "http://localhost" : window.location.origin
 export const apiBaseUrl = new URL(

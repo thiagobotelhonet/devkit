@@ -59,6 +59,8 @@ import {
   TooltipTrigger,
 } from "@/shared/components/ui/tooltip"
 import { useDebouncedCallback } from "@/shared/hooks/use-debounced-callback"
+import { useIsLeavingPage } from "@/shared/hooks/use-is-leaving-page"
+import { useIsMobile } from "@/shared/hooks/use-mobile"
 import { formatNumber } from "@/shared/lib/format"
 import { PAGE_SIZES } from "@/shared/lib/page-size"
 import { cn } from "@/shared/lib/utils"
@@ -72,13 +74,17 @@ type AppColumnType =
   | "status"
   | "actions"
 
-type AppColumnMeta =
+type AppColumnMeta = (
   | {
       type: "text"
       /* A coluna principal (nome, descrição) fica com a largura que sobra. */
       main?: boolean
     }
   | { type?: Exclude<AppColumnType, "text">; main?: never }
+) & {
+  /* Some na tela estreita, para o nome e as ações caberem sem rolar. O dado continua nos detalhes. */
+  wideOnly?: boolean
+}
 
 type ColumnClassNames = { head: string; cell: string }
 
@@ -95,6 +101,12 @@ const columnClassNamesByType: Record<AppColumnType, ColumnClassNames> = {
 }
 
 function columnClassNames(meta: AppColumnMeta | undefined) {
+  const { head, cell } = widthClassNames(meta)
+  const narrow = meta?.wideOnly && "hidden @xl/main:table-cell"
+  return { head: cn(head, narrow), cell: cn(cell, narrow) }
+}
+
+function widthClassNames(meta: AppColumnMeta | undefined) {
   if (!meta?.type) return noColumnClassNames
   /* O max-w-0 deixa a célula principal encolher abaixo do texto, para que um nome longo seja cortado. */
   if (meta.type === "text" && meta.main)
@@ -256,7 +268,9 @@ function useAppTableSearch({
     }
   }
 
+  const isLeavingPage = useIsLeavingPage()
   const debouncedChange = useDebouncedCallback((next: string) => {
+    if (isLeavingPage()) return
     setLastSentTerm(next)
     onChange(next)
   }, SEARCH_DELAY_MS)
@@ -297,11 +311,14 @@ function AppTableColumnToggle<TData extends RowData>({
   table: AppTableInstance<TData>
   columnLabels: Record<string, string>
 }) {
+  const isMobile = useIsMobile()
   const hideable = table
     .getAllColumns()
     .filter(
       (column) =>
-        typeof column.accessorFn !== "undefined" && column.getCanHide()
+        typeof column.accessorFn !== "undefined" &&
+        column.getCanHide() &&
+        !(isMobile && column.columnDef.meta?.wideOnly)
     )
 
   if (hideable.length === 0) return null
@@ -432,15 +449,17 @@ function skeletonIds(prefix: string, count: number) {
   return Array.from({ length: count }, (_, index) => `${prefix}-${index}`)
 }
 
-/* A primeira coluna é a principal (TAB-08); o bloco de busca só para a tabela que tem busca. */
+/* A primeira coluna é a principal (TAB-08); a busca e os filtros só para a tabela que os tem. */
 export function AppTableSkeleton({
   rows,
   columns,
   search = false,
+  filters = false,
 }: {
   rows: number
   columns: number
   search?: boolean
+  filters?: boolean
 }) {
   const columnIds = skeletonIds("coluna", columns)
 
@@ -449,7 +468,10 @@ export function AppTableSkeleton({
       <span className="sr-only">Carregando…</span>
       <AppTablePanel>
         <div className="flex items-center justify-between gap-2">
-          {search ? <Skeleton className="h-9.5 w-full max-w-sm" /> : <div />}
+          <div className="flex flex-1 items-center gap-2">
+            {search && <Skeleton className="h-9.5 w-full max-w-sm" />}
+            {filters && <Skeleton className="h-9.5 w-24 shrink-0" />}
+          </div>
           <Skeleton className="h-7 w-24" />
         </div>
 
@@ -497,12 +519,16 @@ export function AppTable<TData extends RowData>({
   columnLabels,
   emptyMessage,
   search,
+  filters,
   pagination,
 }: {
   table: AppTableInstance<TData>
   columnLabels: Record<string, string>
-  emptyMessage: string
+  /* Por que a lista está vazia e, quando há, a saída: um botão que limpa os filtros. */
+  emptyMessage: React.ReactNode
   search?: SearchOptions
+  /* Ao lado da busca, em geral um AppFilterPanel. */
+  filters?: React.ReactNode
   pagination?: { itemName?: string }
 }) {
   const rows = table.getRowModel().rows
@@ -511,7 +537,10 @@ export function AppTable<TData extends RowData>({
   return (
     <AppTablePanel>
       <div className="flex items-center justify-between gap-2">
-        {search ? <AppTableSearch {...search} /> : <div />}
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          {search && <AppTableSearch {...search} />}
+          {filters}
+        </div>
         <AppTableColumnToggle table={table} columnLabels={columnLabels} />
       </div>
 

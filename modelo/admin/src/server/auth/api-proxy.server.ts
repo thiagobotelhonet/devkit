@@ -1,3 +1,4 @@
+import { limitRequestBody } from "srvx/body-limit"
 import { readAuthConfig } from "./auth-config.server"
 import {
   clearSessionCookie,
@@ -19,6 +20,9 @@ import {
 } from "./auth-utils.server"
 
 const apiTimeoutMs = 30 * 1000
+
+/** O mesmo limite da API (`MaxRequestBodySize`): o corpo inteiro passa pela memória deste servidor. */
+const maxBodyBytes = 1024 * 1024
 const notActiveAccountCode = "Identity.LocalAccountNotActive"
 
 /**
@@ -70,7 +74,13 @@ async function forward(
   withBody: boolean,
   callerIp?: string
 ) {
-  const body = withBody ? await request.arrayBuffer() : undefined
+  const body = withBody ? await readBody(request) : undefined
+  if (body === null) {
+    return problem(413, "Conteúdo muito grande", undefined, {
+      detail: "O que você enviou passa do limite de 1 MB.",
+    })
+  }
+
   const send = (accessToken: string) =>
     callApi(request, target, accessToken, body, callerIp)
 
@@ -89,6 +99,19 @@ async function forward(
   }
 
   return answer(await send(renewed.accessToken))
+}
+
+/** `null` quando passa do limite, declarado no cabeçalho ou contado na leitura. */
+async function readBody(request: Request) {
+  const tooLarge = new Error()
+  try {
+    return await limitRequestBody(request, maxBodyBytes, {
+      createError: () => tooLarge,
+    }).arrayBuffer()
+  } catch (error) {
+    if (error === tooLarge) return null
+    throw error
+  }
 }
 
 async function isNotActiveAccount(response: Response) {

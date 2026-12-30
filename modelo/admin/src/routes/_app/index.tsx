@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { firstNavigationTarget } from "@/config/navigation"
 
-/* O endereço inicial leva à primeira tela do menu, hoje Usuários (RN-AUT-20). */
+/* O endereço inicial leva à primeira tela do menu (RN-AUT-20). */
 export const Route = createFileRoute("/_app/")({
   beforeLoad: ({ context }) => {
     const target = firstNavigationTarget(context.user.roles)

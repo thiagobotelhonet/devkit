@@ -6,6 +6,7 @@
   <a href="#como-funciona">Como funciona</a> ·
   <a href="#começar">Começar</a> ·
   <a href="#o-que-já-vem-pronto">O que já vem pronto</a> ·
+  <a href="#segurança">Segurança</a> ·
   <a href="#o-cérebro">O cérebro</a> ·
   <a href="#as-travas">As travas</a> ·
   <a href="#mexer-no-devkit">Mexer no devkit</a>
@@ -16,6 +17,7 @@ O devkit leva cada funcionalidade da regra de negócio à PR, dentro do Claude C
 - **Você decide, ele constrói.** O código só começa depois do seu ok nas regras, no plano e nas tarefas.
 - **Sem revisão sem fim.** Cada revisor roda uma vez e, se algo foi corrigido, olha de novo só o que mudou. O que sobrar vai para você.
 - **Nada solto.** A regra, o plano, a tarefa e o teste são ligados pelo mesmo código.
+- **Seguro desde o começo.** Todo projeto nasce com as prevenções da lista da OWASP de 2025.
 - **Só ferramenta gratuita** nos projetos que ele cria.
 
 ## Como funciona
@@ -40,22 +42,20 @@ Para aprovar, digite só `aprovado`. Texto, layout ou erro que não muda regra v
 
 ## Começar
 
-**1. Crie o projeto.** Na pasta do devkit:
+Você só conversa. Quem roda os comandos é a IA.
 
-```bash
-node bin/devkit.mjs novo ../gestao-de-pedidos --produto "Gestão de Pedidos" --artigo a
-```
-
-**2. Ponha no ar.** Na pasta do projeto novo:
-
-```bash
-node scripts/ambiente.mjs subir
-```
-
-**3. Peça a primeira tela.** Abra o Claude Code na mesma pasta:
+**1. Crie o projeto.** Abra o Claude Code na pasta do devkit e peça:
 
 ```text
-/devkit-regras tela de pedidos: registrar, listar e cancelar em até 24 horas
+cria um projeto novo chamado Gestão de Pedidos
+```
+
+Ele cria a pasta, põe o sistema no ar e abre no navegador.
+
+**2. Peça a primeira tela.** Abra o Claude Code na pasta do projeto novo e diga o que precisa:
+
+```text
+quero um cadastro de clientes com telefone e CPF
 ```
 
 Ele pergunta o que falta decidir, uma coisa por vez, sempre com uma recomendação. Dali em diante, ele diz qual é o próximo passo.
@@ -64,7 +64,12 @@ Ele pergunta o que falta decidir, uma coisa por vez, sempre com uma recomendaç�
 > Precisa do Node 24 com `corepack`, do git, do Docker e do Claude Code. Para compilar a API fora do Docker, do SDK do .NET 10.0.405 ou mais novo da linha 10.0.4xx.
 
 <details>
-<summary><b>Opções do <code>novo</code></b></summary>
+<summary><b>Os comandos por trás, e as opções</b></summary>
+
+```bash
+node bin/devkit.mjs novo ../gestao-de-pedidos --produto "Gestão de Pedidos" --artigo a
+cd ../gestao-de-pedidos && node scripts/ambiente.mjs subir
+```
 
 - `--artigo a` é para nome feminino ("a Gestão de Pedidos"); sem ele, os textos dizem "o".
 - A pasta pode ser nova ou o clone de um repositório que acabou de nascer no GitHub.
@@ -75,7 +80,7 @@ Ele pergunta o que falta decidir, uma coisa por vez, sempre com uma recomendaç�
 <details>
 <summary><b>Instalar num projeto que já existe</b></summary>
 
-O projeto precisa ser um repositório do git.
+O projeto precisa ser um repositório do git. Peça "põe o devkit no projeto X", ou rode:
 
 ```bash
 node bin/devkit.mjs instalar <pasta do projeto> --produto "Nome"
@@ -91,13 +96,23 @@ O projeto nasce em poucos segundos e já roda.
 
 | Parte | O que tem |
 |---|---|
-| API | .NET 10 com PostgreSQL, auditoria e geradores de módulo e de caso de uso |
-| Painel | React, com a tela de usuários, no computador e no celular |
+| Cadastro | clientes, produtos ou o que for: lista com busca e filtros, novo, detalhes, editar e excluir, com testes, num comando que a IA roda |
+| API | .NET 10 com PostgreSQL e auditoria |
+| Painel | React com shadcn/ui, menu em grupos e a tela de usuários, no computador e no celular |
 | Login | Keycloak com a cara do projeto e senha nova por e-mail |
 | Testes | da API, do painel e no navegador |
-| Processo | o devkit instalado, com as travas ligadas |
+| Padrões | como se escreve a API, o painel e as telas, e como o sistema se protege, em `docs/padroes` |
+| Processo | o devkit instalado, com as travas ligadas. O motor dele não vai junto |
 
 <table>
+  <tr>
+    <td width="50%"><img src="docs/imagens/cadastro-lista.png" alt="Lista de clientes com busca, filtros, situação e os botões de editar e excluir em cada linha"></td>
+    <td width="50%"><img src="docs/imagens/cadastro-detalhes.png" alt="Página de detalhes de um cliente, com voltar, editar e excluir"></td>
+  </tr>
+  <tr>
+    <td align="center">Um cadastro, do jeito que sai do comando</td>
+    <td align="center">Os detalhes, com editar e excluir</td>
+  </tr>
   <tr>
     <td width="50%"><img src="docs/imagens/login.png" alt="Página de login de um projeto criado pelo devkit"></td>
     <td width="50%"><img src="docs/imagens/pedidos.png" alt="Tela de pedidos com a janela de cancelar aberta, pedindo o motivo"></td>
@@ -107,6 +122,18 @@ O projeto nasce em poucos segundos e já roda.
     <td align="center">Uma tela feita pelo processo, num projeto de ensaio</td>
   </tr>
 </table>
+
+## Segurança
+
+O projeto nasce com um documento que trata as dez falhas mais comuns da web, segundo a [OWASP Top 10 de 2025](https://top10.owasp.org/2025/0x00_2025-Introduction/). O plano, a construção e a revisão de cada entrega leem dele a parte que a mudança toca. E boa parte já vem no código:
+
+- Toda rota da API exige login, mesmo a que alguém esquecer de proteger. Um teste guarda a lista das exceções.
+- Nenhum outro site abre o painel dentro de uma página dele, e script de fora não roda.
+- Senha, chave e token são barrados no commit.
+- A senha das pessoas fica só no Keycloak, e o navegador nunca recebe o token de acesso.
+- Quem fez o quê fica na auditoria, que a API não consegue apagar.
+
+Falta para a etapa de publicação: conferência automática a cada PR e alertas.
 
 ## O cérebro
 
@@ -122,6 +149,7 @@ Toda regra nova é conferida contra as outras, atrás de **conflito**, **lacuna*
 
 1. O código não começa sem o plano e as tarefas aprovados.
 2. A PR não abre sem o seu ok.
+3. Senha, chave e token não entram no git.
 
 Se o que você aprovou mudar, o ok cai sozinho.
 
@@ -137,7 +165,9 @@ Medido em dois ensaios com o mesmo pedido (registrar, listar e cancelar pedidos)
 | Das regras à aprovação da PR | 92 min | **72 min** |
 | Só a construção | 45 min | **23 min** |
 
-A diferença veio principalmente de construir a API e a tela ao mesmo tempo. A meta é ficar abaixo de 1 hora.
+Um cadastro padrão, só com nome e situação, fica pronto em menos de 2 minutos, com a migração do banco e os testes.
+
+Nos ensaios, a diferença veio principalmente de construir a API e a tela ao mesmo tempo. A meta é ficar abaixo de 1 hora.
 
 ## Mexer no devkit
 

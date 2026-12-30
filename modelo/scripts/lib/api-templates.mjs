@@ -331,7 +331,7 @@ export function categoryUsedIn(text) {
 }
 
 /** Acrescenta a constante da ação e o descritor dela ao All de <Módulo>AuditActions. */
-export function addAuditAction(text, { constant, code, name, category }, file) {
+export function addAuditAction(text, { constant, code, name, category, doc }, file) {
   if (new RegExp(`\\bconst\\s+string\\s+${constant}\\b`).test(text))
     throw new GeneratorError(`${file}: a ação ${constant} já existe.`);
   if (text.includes(`"${code}"`)) throw new GeneratorError(`${file}: o código de ação "${code}" já existe.`);
@@ -347,7 +347,7 @@ export function addAuditAction(text, { constant, code, name, category }, file) {
   lines.splice(
     docStart,
     0,
-    `${memberIndent}/// <summary>Registrada por <c>${constant}UseCase</c>. Troque por uma frase sobre o fato, em pt-BR.</summary>`,
+    `${memberIndent}/// <summary>${doc ?? `Registrada por <c>${constant}UseCase</c>. Troque por uma frase sobre o fato, em pt-BR.`}</summary>`,
     `${memberIndent}public const string ${constant} = "${code}";`,
     '',
   );

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Net;
 using System.Threading.RateLimiting;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Http;
@@ -115,10 +116,10 @@ public static class ModularWebHostExtensions
         // acima, e o log de requisições registra o 400 como requisição comum, sem stack trace nem nível de erro.
         builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = false);
 
+        // Campo vazio vai como null, e não some: o contrato publicado diz que ele vem sempre, e o painel confere a resposta.
         builder.Services.ConfigureHttpJsonOptions(o =>
         {
             o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-            o.SerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
         });
 
         builder.Services.AddOpenApi("v1", o =>
@@ -231,9 +232,14 @@ public static class ModularWebHostExtensions
         builder.AddOidcAuthentication();
 
         builder.Services.AddAuthorizationBuilder()
-            .AddPolicy(Policies.Administration, p => p.RequireRole(DefaultRoles.Administrator));
+            .AddPolicy(Policies.Administration, p => p.RequireRole(DefaultRoles.Administrator))
+            // Vale para a rota que não declarou nem RequireAuthorization nem AllowAnonymous: esquecer fecha, não abre.
+            // Endereço sem rota passa, para continuar respondendo 404.
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder()
+                .RequireAssertion(x => x.User.Identity?.IsAuthenticated == true || (x.Resource as HttpContext)?.GetEndpoint() is null)
+                .Build());
         // A recusa da policy de administração é registrada por quem implementa IAccessDenialRecorder, sem mudar a resposta.
-        builder.Services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, AccessDenialAuthorizationResultHandler>();
+        builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AccessDenialAuthorizationResultHandler>();
     }
 
     private static void AddRateLimiting(WebApplicationBuilder builder)

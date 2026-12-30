@@ -34,6 +34,33 @@ function SearchableTable({
   )
 }
 
+function EmptyTable() {
+  const table = useAppTable({ data: [], columns })
+
+  return (
+    <AppTable
+      table={table}
+      columnLabels={{ name: "Nome" }}
+      emptyMessage={
+        <>
+          Nada com estes filtros.
+          <button type="button">Limpar filtros</button>
+        </>
+      }
+      filters={<button type="button">Filtros</button>}
+    />
+  )
+}
+
+it("mostra os filtros ao lado da busca e diz como sair da lista vazia", () => {
+  render(<EmptyTable />)
+
+  expect(screen.getByRole("button", { name: "Filtros" })).toBeVisible()
+  expect(
+    screen.getByRole("cell", { name: /Nada com estes filtros/ })
+  ).toContainElement(screen.getByRole("button", { name: "Limpar filtros" }))
+})
+
 function searchBox() {
   return screen.getByLabelText<HTMLInputElement>("Buscar")
 }
@@ -225,6 +252,34 @@ describe("tipo do dado na AppTable", () => {
     expect(screen.getByRole("columnheader", { name: "Ações" })).toHaveClass(
       "w-px",
       "text-right"
+    )
+  })
+
+  it("esconde na tela estreita só a coluna que pede", () => {
+    const wideColumns = typedColumn.columns([
+      typedColumn.accessor("name", { header: "Nome" }),
+      typedColumn.accessor("code", {
+        header: "Código",
+        meta: { type: "identifier", wideOnly: true },
+      }),
+    ])
+    // biome-ignore lint/correctness/noComponentHookFactories: componente de teste, criado uma vez neste teste.
+    function WideTable() {
+      const table = useAppTable({
+        data: [{ id: "1", name: "LojaSul", code: "PED-1", note: "-" }],
+        columns: wideColumns,
+      })
+      return <AppTable table={table} columnLabels={{}} emptyMessage="Nada." />
+    }
+    render(<WideTable />)
+
+    for (const hidden of [
+      screen.getByRole("columnheader", { name: "Código" }),
+      screen.getByRole("cell", { name: "PED-1" }),
+    ])
+      expect(hidden).toHaveClass("hidden", "@xl/main:table-cell", "w-px")
+    expect(screen.getByRole("cell", { name: "LojaSul" })).not.toHaveClass(
+      "hidden"
     )
   })
 

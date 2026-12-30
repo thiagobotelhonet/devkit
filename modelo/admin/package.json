@@ -24,6 +24,7 @@
     "check:contrast": "node scripts/check-contrast.mjs",
     "format": "biome check --write .",
     "api:types": "node scripts/generate-api-contract.mjs",
+    "routes": "node scripts/generate-routes.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "verify": "pnpm check && pnpm check:contrast && pnpm typecheck && pnpm test && pnpm build"

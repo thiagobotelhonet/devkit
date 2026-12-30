@@ -1,6 +1,6 @@
 # Padrões do admin
 
-Para quem escreve código em `admin/`: React com TanStack Start. Os códigos entre parênteses estão no [índice](indice.md). As regras de negócio ficam em `docs/regras/`. Os comandos daqui rodam em `admin/`.
+Para quem escreve código em `admin/`: React com TanStack Start. Como a tela se organiza e se comporta está em [telas.md](telas.md). Os códigos entre parênteses estão no [índice](indice.md). As regras de negócio ficam em `docs/regras/`. Os comandos daqui rodam em `admin/`.
 
 ## Mapa
 
@@ -23,7 +23,7 @@ Dentro do módulo:
 | `api/<assunto>.services.ts` | as chamadas à API |
 | `api/<assunto>.queries.ts` | as chaves e as consultas |
 | `api/<assunto>.mutations.ts` | as gravações |
-| `types/<assunto>.schemas.ts` | os esquemas Zod da API, do formulário e do endereço |
+| `types/<assunto>.schemas.ts` | os esquemas Zod da API, do formulário e do endereço. Campo vazio da API vem `null`: `.nullable()` |
 | `components/<assunto>-*.tsx` | as peças da tela |
 | `tests/` | os testes |
 
@@ -38,11 +38,28 @@ Crie só o arquivo que o módulo usa. Nome de arquivo e de código em inglês (I
 
 O `pnpm check` cobra essas regras.
 
+## Cadastro novo
+
+Clientes, produtos, categorias: não escreva à mão. O gerador cria a API, as telas, os testes dos dois lados, a simulação e o item do menu. Da raiz:
+
+```bash
+node scripts/new-cadastro.mjs Customer --singular cliente --plural clientes --icone UsersIcon
+```
+
+Nasce com nome e situação. Os outros campos entram nesta ordem, cada um com o teste da regra dele:
+
+1. **API:** entidade, `<Nome>Fields.cs` (validação), `<Nome>Response.cs`, `Configuration` e os pedidos de criar e editar.
+2. **Painel:** `types/<assunto>.schemas.ts`, formulário, detalhes e, se couber, a tabela.
+3. **Simulação:** `src/mocks/<assunto>.ts`.
+4. **Contrato e banco,** uma vez, com os campos prontos: `node scripts/api-sync.mjs --migration Customers AddCustomers`.
+
+`--help` mostra as opções: palavra feminina, plural irregular, módulo, grupo do menu. Para sistema de várias empresas (módulo `business`), o gerador ainda não serve: ele avisa e para.
+
 ## Tela nova
 
-O módulo `users` é o exemplo completo: `src/routes/_app/usuarios.tsx` e `src/features/users/`.
+Tela que não é cadastro. O exemplo de janela em cima da lista é `users`: `src/routes/_app/usuarios.tsx` e `src/features/users/`.
 
-1. Crie a rota em `src/routes/_app/`, com `staticData: { title }`. Com o `pnpm dev` no ar, o `src/routeTree.gen.ts` se atualiza sozinho.
+1. Crie a rota em `src/routes/_app/`, com `staticData: { title }`. Tela dentro de outra leva também o `crumb`, o último passo do caminho no topo. O `pnpm routes` atualiza o `src/routeTree.gen.ts`; com o `pnpm dev` no ar, ele se atualiza sozinho.
 2. Página, filtro e aba ficam no endereço, com `validateSearch`. Valor estranho volta ao padrão, e o padrão sai do endereço com `stripSearchParams`.
 3. O `loader` só dispara a consulta, sem esperar (API-09):
 
@@ -53,9 +70,8 @@ O módulo `users` é o exemplo completo: `src/routes/_app/usuarios.tsx` e `src/f
    ```
 
 4. Se a tela é de um perfil, o `beforeLoad` manda os outros para `/sem-acesso`. Isso é conforto: quem protege é a API.
-5. Ponha o item em `src/config/navigation.ts`, com `requiredRole` quando houver (ROT-11). O primeiro item que a pessoa vê é a página inicial dela.
-
-Cadastro grande é página. Cadastro pequeno é janela.
+5. Ponha o item num grupo de `src/config/navigation.ts`, com `requiredRole` quando houver (ROT-11). O primeiro item que a pessoa vê é a página inicial dela.
+6. Tela que abre um registro lê o id com `guidParam` e começa com `AppPageBar`, com o `useGoBack` no Voltar.
 
 ## Consulta
 
@@ -71,6 +87,7 @@ Cadastro grande é página. Cadastro pequeno é janela.
 - Nunca repete sozinha.
 - Atualiza a lista no sucesso e também na falha: a API pode ter gravado antes de a resposta se perder.
 - No sucesso, avisa com `toast` do `sonner` (CMP-08).
+- O aviso e o cache ficam na gravação, não na tela: valem mesmo para quem já saiu dela (API-14).
 
 ## Formulário
 
@@ -84,7 +101,7 @@ Copie a forma de `src/features/users/components/users-link-form.tsx`:
 - O formulário recebe `onSave` e `error`. Não chama a API (FRM-26).
 - Em página, use `AppFormLayout`, `AppSection` e `AppLeaveGuard`, que pergunta antes de perder o que foi digitado (FRM-23).
 
-**Erro da API no campo:** `readApiProblem(error)` devolve `code`, `detail` e `fieldErrors`, já com o nome do campo no formulário. Ponha cada mensagem no campo com `form.setErrorMap({ onServer: { fields } })`. O que não é de um campo aparece no `RequestError`, acima dos botões.
+**Erro da API no campo:** `markApiFieldErrors(form, error)` põe cada mensagem embaixo do campo dela, inclusive a da regra que aponta um campo, como o nome repetido. O que não é de um campo (`hasApiFieldErrors` diz) aparece no `ActionRequestError`, acima dos botões.
 
 Campo de escolha:
 
@@ -95,6 +112,7 @@ Campo de escolha:
 | sim ou não | `AppCheckboxField` (FRM-22) |
 | lista que cresce, buscada na API | `AppInfiniteCombobox` (FRM-24) |
 | data | `AppDatePicker` |
+| dinheiro | `AppMoneyInput`, com o valor em número. O esquema recusa negativo quando não pode |
 
 ## Tabela
 
@@ -103,8 +121,10 @@ Campo de escolha:
 - Monte com `useAppTable` e `createAppColumnHelper`, desenhe com `AppTable` e ligue ao endereço com `bindAppTableToUrl`.
 - Toda coluna diz o tipo em `meta: { type }`. Dele saem o alinhamento e a largura (TAB-04, TAB-05). A principal leva `main: true`. Dinheiro é `money`, e data com hora é `datetime`, com o `formatDateTime`.
 - Texto que pode ser longo usa `AppTableTruncatedText` (TAB-06).
-- Busca, filtro e ordenação só existem se a API faz.
-- Ação de linha é botão de ícone, com balão e o nome do item para o leitor de tela.
+- Busca, filtro e ordenação só existem se a API faz. Os filtros vão num `AppFilterPanel`, na opção `filters`.
+- Coluna que pode faltar no celular leva `wideOnly: true`.
+- A lista vazia diz por quê e dá a saída (TAB-12).
+- Ação de linha é botão de ícone, com balão e o nome do item para o leitor de tela: `AppRowAction`, ou `AppRowLink` quando muda de página.
 
 ## Janela
 
@@ -119,7 +139,11 @@ Campo de escolha:
 |---|---|
 | `AppButton` | botão com as variantes da marca (`brand` e `link`) |
 | `AppSection`, `AppSectionSkeleton` | cartão com título e o carregamento dele |
-| `AppConfirmDialog` | confirmação |
+| `AppPageBar`, `useGoBack` | Voltar e as ações, no começo da tela de um registro |
+| `AppDetailList`, `AppActiveBadge` | campos para ler e a etiqueta de situação |
+| `AppRecordGone` | registro que não existe mais |
+| `AppConfirmDialog`, `AppDeleteDialog` | confirmação e exclusão |
+| `AppFilterPanel` | filtros da lista, com a contagem e o Limpar |
 | `AppTable` e a família | tabela com páginas, vazio e carregamento |
 | `RequestError` | erro de consulta (`kind="read"`) e de gravação (`kind="action"`), com nova tentativa |
 | `ActionRequestError` | erro de gravação nas janelas, inclusive de quem perdeu o acesso no meio |
@@ -127,7 +151,7 @@ Campo de escolha:
 | `AppFieldGroup`, `AppHelpTip` | grupo de campos e ajuda em balão |
 | `AppChoiceLoadFailure` | opções que não carregaram |
 
-Ficam em `src/shared/components/` e `src/shared/components/form/`. Procure ali antes de criar. O que não existir vem do shadcn (CMP-02): `pnpm exec shadcn add <componente>`. Não aceite sobrescrever arquivo que já existe: alguns de `ui/` têm textos em português e medidas do projeto. Fora isso, não edite `ui/` (CMP-01).
+Ficam em `src/shared/components/` e `src/shared/components/form/`. Procure ali antes de criar. **Todo componente visual vem do shadcn/ui**, direto ou montado com as peças dele, sem outra biblioteca de tela (CMP-02): `pnpm exec shadcn add <componente>`. Não aceite sobrescrever arquivo que já existe: alguns de `ui/` têm textos em português e medidas do projeto. Fora isso, não edite `ui/` (CMP-01).
 
 Número, moeda e data passam por `src/shared/lib/format.ts`.
 
@@ -149,7 +173,7 @@ Toda tela com dado da API trata os três:
 | Estado | O que aparece |
 |---|---|
 | carregando | esqueleto no formato da tela (CMP-09): `AppTableSkeleton`, `AppSectionSkeleton` |
-| vazio | uma frase dizendo que não há nada: `emptyMessage` da `AppTable` |
+| vazio | uma frase e a saída: `emptyMessage` da `AppTable` |
 | erro, sem dado | `RequestError` com nova tentativa |
 | erro ao atualizar | o dado que já estava continua na tela (TAB-08) |
 
@@ -179,9 +203,8 @@ As regras estão em `docs/regras/autenticacao.md`. O código do servidor fica em
 
 Os tipos em `src/shared/api/api-contract.gen.ts` são gerados. Quando a API muda:
 
-1. Exporte o documento da API, com o comando que está em [back.md](back.md#comandos).
-2. Rode `pnpm api:types`. Com a API no ar, `API_OPENAPI_URL=http://127.0.0.1:<API_PORT>/openapi/v1.json pnpm api:types` dispensa o passo 1.
-3. Ajuste o esquema Zod. O teste de esquema compara os dois (API-11): veja `src/features/users/tests/users.schemas.test.ts`.
+1. Da raiz, com o Docker aberto: `node scripts/api-sync.mjs`. Ele exporta o documento da API e gera os tipos. Com `--migration <Módulo> <Nome>`, faz antes a migração do banco.
+2. Ajuste o esquema Zod. O teste de esquema compara os dois (API-11): veja `src/features/users/tests/users.schemas.test.ts`.
 
 ## Testes
 
@@ -221,14 +244,14 @@ pnpm test
 pnpm verify           # check, contraste, tipos, testes e build
 ```
 
-Sem o `pnpm` na máquina, use `corepack pnpm`. Para subir tudo de uma vez, da raiz: `node scripts/ambiente.mjs subir`.
+Sem o `pnpm` na máquina, use `corepack pnpm`. Para subir tudo de uma vez, da raiz: `node scripts/ambiente.mjs subir`. Com `--compilado`, o painel sobe como vai para produção, com os cabeçalhos de segurança.
 
 ## Não faça
 
 - Editar arquivo gerado: `routeTree.gen.ts`, `api-contract.gen.ts` e `kc.gen.tsx`.
 - Guardar token, perfil ou dado de pessoa no navegador.
 - `useEffect` para buscar dado da API.
-- Botão, campo ou tabela em HTML puro.
+- Botão, campo ou tabela em HTML puro, ou de outra biblioteca de componentes.
 - Confiar no perfil da tela para proteger dado (SEG-03).
 - Mostrar código técnico ou mensagem em inglês para a pessoa.
 - Biblioteca nova para o que o projeto já resolve.

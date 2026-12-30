@@ -75,6 +75,18 @@ O script cria o módulo com a migração inicial e o teste, registra tudo na sol
 
 **Antes do primeiro módulo `business`**, o projeto precisa de um módulo de plataforma dono dos tenants, dos vínculos e das telas. Ele implementa `ITenantMembershipResolver` e `IScreenAccessResolver`. Sem os dois, a API não sobe com o primeiro caso de uso `business`. Servir a várias empresas é decisão da pessoa: pergunte na `/devkit-plano` antes de escolher. `back/tests/Module.TenancyProbe` e `back/tests/Module.AuthorizationProbe` mostram como.
 
+## Criar um cadastro
+
+Listar, ver, criar, editar e excluir o mesmo registro: use o `new-cadastro.mjs`, que faz a API e o painel. O passo a passo está em [admin.md](admin.md#cadastro-novo). O que ele traz e vale manter ao acrescentar campos:
+
+- **Nome repetido:** `SearchName` guarda o nome sem acento e em minúsculas. A lista busca e ordena por ele, e o índice único conta só os não excluídos.
+- **Duas pessoas editando:** `Version` vai na leitura e volta na gravação. Diferente, a resposta é 409 `<Nome>Changed` e nada muda.
+- **Uma regra por campo:** a validação fica em `<Nome>Fields.cs`, igual para criar e editar.
+- **Uma resposta só:** `<Nome>Response.Projection` serve à lista, ao detalhe e ao que foi gravado.
+- **Quem acessa:** `<Nome>Access.cs`. Nasce só para o administrador; a regra de acesso do projeto muda ali.
+- **Trilha:** o valor de cada campo só aparece com `AuditValue()`. Dado pessoal não recebe.
+- **Campo que a recusa aponta:** `Error.Conflict(...) with { Field = "document" }` põe a mensagem embaixo do campo na tela.
+
 ## Criar um caso de uso
 
 ```bash
@@ -111,7 +123,7 @@ Saem `Request`, `Response`, `Validator`, `UseCase`, `Endpoint`, `AccessPolicy` e
 
 ## Migrações EF
 
-Para gerar uma migração:
+Da raiz, `node scripts/api-sync.mjs --migration Orders AddOrders` gera a migração e atualiza o contrato do painel. Só a migração:
 
 ```bash
 cd back

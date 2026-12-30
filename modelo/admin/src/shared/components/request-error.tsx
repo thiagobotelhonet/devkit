@@ -21,11 +21,13 @@ export function RequestError({
   kind,
   message,
   onRetry,
+  retryLabel = "Tentar novamente",
 }: {
   error: unknown
   kind: FailureKind
   message?: string
   onRetry?: () => void
+  retryLabel?: string
 }) {
   if (isLoginRequiredError(error)) return null
   return (
@@ -36,7 +38,7 @@ export function RequestError({
         <p>{message ?? errorMessage(error, kind)}</p>
         {onRetry && (
           <Button variant="outline" onClick={onRetry}>
-            Tentar novamente
+            {retryLabel}
           </Button>
         )}
       </AlertDescription>

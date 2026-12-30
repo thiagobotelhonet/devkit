@@ -21,16 +21,17 @@ import { accessRevokedEvent, sessionExpiredEvent } from "@/shared/api/client"
 import { ErrorPage, NotFoundPage } from "@/shared/components/error-page"
 import { themeBootScript, useTheme } from "@/shared/components/theme-provider"
 import { TooltipProvider } from "@/shared/components/ui/tooltip"
+import { documentTitle } from "@/shared/lib/page-title"
 import appCss from "../app.css?url"
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
-    head: () => ({
+    head: ({ matches }) => ({
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
         { name: "color-scheme", content: "light dark" },
-        { title: appConfig.name },
+        { title: documentTitle(matches) },
       ],
       links: [
         { rel: "stylesheet", href: appCss },
