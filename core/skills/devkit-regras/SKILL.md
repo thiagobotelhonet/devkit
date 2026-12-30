@@ -27,7 +27,7 @@ O formato e um exemplo pronto estão em [modelo.md](modelo.md). Leia antes de es
 
    O que se resolve antes da validação muda a regra e não deixa linha em `## Em aberto`: ali fica só o que espera a pessoa.
 
-   A resposta que muda uma regra pede só uma nova conferência, do que mudou. Não faça uma terceira: o que sobrar vai para a pessoa.
+   Seguiu a recomendação do cérebro: basta o `mapa.mjs checar`. Uma segunda conferência só quando nasceu regra nova ou a pessoa decidiu diferente do recomendado: continue o mesmo subagente (SendMessage), só com o que mudou. Terceira não existe: o que sobrar vai para a pessoa.
 5. **Confira** o checklist abaixo e rode `mapa.mjs checar` de novo.
 6. **Mostre** as regras em linguagem simples, uma frase por regra, com o que ficou em aberto e a linha "N pontos conferidos, N dependem de você". Peça a validação com `node .devkit/scripts/aprovacao.mjs pedir regras <códigos>` e diga: para aprovar, digite só `aprovado`. O hook muda o status; você nunca escreve Validada.
 7. **Depois do ok,** ofereça o commit das regras e a `/devkit-plano`.
