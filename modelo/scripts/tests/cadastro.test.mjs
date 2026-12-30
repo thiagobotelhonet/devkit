@@ -91,20 +91,51 @@ test('API: as ações da trilha saem em português, com o gênero certo', () => 
   assert.match(describeModule(text(`back/templates/${template}`), 'clientes'), /Cadastro de clientes: listar/);
 });
 
+const MENU = `import type { LinkProps } from "@tanstack/react-router"
+import { type LucideIcon, UsersIcon } from "lucide-react"
+
+export const navigation: NavigationGroup[] = [
+  {
+    title: "Administração",
+    items: [
+      {
+        title: "Usuários",
+        to: "/usuarios",
+        icon: UsersIcon,
+      },
+    ],
+  },
+]
+`;
+const MOCKS = `import { HttpResponse, http } from "msw"
+import { apiUrl } from "./problem"
+
+export const handlers = [
+  http.get(apiUrl("identity/users/me"), () => HttpResponse.json({})),
+]
+`;
+
 test('painel: o menu ganha o grupo antes dos outros, e o segundo cadastro entra no mesmo grupo', () => {
   const item = { title: 'Clientes', to: '/clientes', icon: 'FolderIcon', group: 'Cadastros' };
-  const menu = addNavigation(text('admin/src/config/navigation.ts'), item, 'navigation.ts');
+  const menu = addNavigation(MENU, item, 'navigation.ts');
   const both = addNavigation(menu, { ...item, title: 'Categorias', to: '/categorias', icon: 'TagsIcon' }, 'navigation.ts');
   const order = ['title: "Cadastros"', 'title: "Clientes"', 'title: "Categorias"', 'title: "Administração"', 'title: "Usuários"'].map((part) => both.indexOf(part));
   assert.ok(order.every((at) => at > 0));
   assert.deepEqual(order, order.toSorted((a, b) => a - b));
-  assert.match(both, /import \{[^}]*FolderIcon[^}]*TagsIcon[^}]*\} from "lucide-react"/);
+  assert.match(both, /import \{ type LucideIcon, UsersIcon, FolderIcon, TagsIcon \} from "lucide-react"/);
   broken(() => addNavigation(both, item, 'navigation.ts'), /já tem \/clientes/);
 });
 
 test('painel: a API simulada do cadastro entra na lista de respostas', () => {
-  const handlers = addMockHandlers(text('admin/src/mocks/handlers.ts'), { entityPlural: 'customers', file: 'customers' }, 'handlers.ts');
-  assert.match(handlers, /import \{ customersHandlers \} from "\.\/customers"/);
+  const handlers = addMockHandlers(MOCKS, { entityPlural: 'customers', file: 'customers' }, 'handlers.ts');
+  assert.match(handlers, /from "\.\/problem"\nimport \{ customersHandlers \} from "\.\/customers"/);
   assert.match(handlers, /\n {2}\.\.\.customersHandlers,\n\]\n$/);
   broken(() => addMockHandlers(handlers, { entityPlural: 'customers', file: 'customers' }, 'handlers.ts'), /já está na lista/);
+});
+
+// Nomes que projeto nenhum usa: aqui o menu e a simulação são os de verdade, já com os cadastros que o projeto criou.
+test('os arquivos de verdade do painel têm onde o gerador mexe', () => {
+  const menu = addNavigation(text('admin/src/config/navigation.ts'), { title: 'Prova', to: '/prova-do-gerador', icon: 'FolderIcon', group: 'Prova do gerador' }, 'navigation.ts');
+  assert.ok(menu.includes('title: "Prova do gerador"') && menu.includes('to: "/prova-do-gerador"'));
+  assert.match(addMockHandlers(text('admin/src/mocks/handlers.ts'), { entityPlural: 'generatorProofs', file: 'generator-proofs' }, 'handlers.ts'), /\.\.\.generatorProofsHandlers,/);
 });
