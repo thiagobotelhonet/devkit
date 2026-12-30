@@ -26,7 +26,7 @@ public sealed class StandardWebhookSignatureTests
     [Fact]
     public void Signature_of_a_known_vector_is_accepted()
     {
-        var key = StandardWebhookSignature.Key("whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=");
+        var key = StandardWebhookSignature.Key("whsec_AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="); // sem segredo: os bytes de 0 a 31
         var body = """{"userSubject":"u-1","resetUrl":"https://id.example.test/a?key=1","expiresAt":"2025-10-16T16:30:00Z"}"""u8;
 
         StandardWebhookSignature.Verify(key, "cb-1", "1760630400", "v1,s33oTPFH9VniS1oCIhh4jjes6Gti6WiRP2ZRk5sLTGo=", body,

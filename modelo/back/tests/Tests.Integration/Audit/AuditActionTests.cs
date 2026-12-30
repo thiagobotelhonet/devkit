@@ -82,8 +82,8 @@ public sealed class AuditActionTests(ApiFactory factory)
         var detail = await client.GetFromJsonAsync<JsonElement>($"/api/v1/audit/records/{id}");
         detail.GetProperty("actionName").GetString().ShouldBe("Usuário vinculado");
         detail.GetProperty("actionCategoryName").GetString().ShouldBe("Usuários");
-        // Campo nulo não é serializado: ausente ou nulo, o detalhe não tem conteúdo.
-        (detail.TryGetProperty("actionDetail", out var actionDetail) && actionDetail.ValueKind != JsonValueKind.Null).ShouldBeFalse();
+        // Vazio vem como null, e não some da resposta: é o que o contrato diz.
+        detail.GetProperty("actionDetail").ValueKind.ShouldBe(JsonValueKind.Null);
     }
 
     /// <summary>Código desconhecido é recusado em vez de devolver página vazia, lida como "não aconteceu nada".</summary>
