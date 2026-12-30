@@ -1,0 +1,12 @@
+language js
+
+// COR-06: medida entre colchetes (h-[380px], grid-cols-[1fr_2fr]). Colchete sem número continua valendo
+// (data-[slot=card], has-[>svg]), e parêntese também (h-(--header-height)).
+or {
+  JsxString(),
+  JsStringLiteralExpression(),
+  JsTemplateChunkElement()
+} as $text where {
+  $text <: r"(?s).*\b[a-z-]+-\[[^\]]*[0-9][^\]]*\].*",
+  register_diagnostic(span=$text, message="COR-06 — Medida entre colchetes é proibida: use a escala do Tailwind (h-[380px] é h-95); medida que se repete vira token no @theme (COR-07).")
+}

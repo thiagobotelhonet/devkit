@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Contrato de evento do módulo só de teste Module.TenancyProbe. Precisa de um assembly
+    Shared.Contracts.* porque é ali que o processador da Outbox procura os contratos. Nunca entra na imagem da API.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Shared.Contracts.TenancyProbe</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/shared/Shared.Contracts/Shared.Contracts.csproj" />
+  </ItemGroup>
+</Project>

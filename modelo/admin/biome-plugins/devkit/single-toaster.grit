@@ -1,0 +1,9 @@
+language js
+
+// CMP-08: o Toaster importado do sonner, ou do componente do shadcn que o embrulha, fora de src/routes/__root.tsx.
+JsImport() as $import where {
+  $import <: contains JsModuleSource() as $source,
+  $source <: r"[\"'`](?:sonner|.*/ui/sonner)[\"'`]",
+  $import <: contains `Toaster`,
+  register_diagnostic(span=$import, message="CMP-08 — Avisos usam o sonner, com um Toaster só: ele mora em src/routes/__root.tsx; aqui, use toast.success(...); o erro de gravação aparece no RequestError (API-07).")
+}

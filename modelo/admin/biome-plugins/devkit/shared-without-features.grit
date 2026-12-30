@@ -1,0 +1,10 @@
+language js
+
+// CMP-04, a barreira de src/shared: nenhum import de src/features, pelo atalho ou por caminho relativo.
+or {
+  JsModuleSource() as $source,
+  `import($source)`
+} where {
+  $source <: r"[\"'`](?:@/|(?:\.\./)+)features(?:/.*)?[\"'`]",
+  register_diagnostic(span=$source, message="CMP-04 — Peça com comportamento usada por mais de um módulo vira componente app-: src/shared nunca importa de src/features; a rota src/routes/_app.tsx entrega à casca, por propriedade, o que é do módulo.")
+}

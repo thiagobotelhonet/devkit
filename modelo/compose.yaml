@@ -1,0 +1,148 @@
+# O ambiente local: PostgreSQL, Keycloak, Mailpit e API. Suba com node scripts/ambiente.mjs subir.
+# As portas do host vêm do .env (FRONT_PORT, API_PORT, KEYCLOAK_PORT...), que o scripts/init-local.mjs grava a partir do bloco
+# do projeto em scripts/lib/ports.mjs. As portas de dentro dos contêineres são fixas.
+name: ${COMPOSE_PROJECT_NAME:-devkit-produto-local}
+services:
+  postgres:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Execute node scripts/ambiente.mjs subir}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?}
+      RUNTIME_PASSWORD: ${RUNTIME_PASSWORD:?}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init-local.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    ports: ["127.0.0.1:${POSTGRES_PORT:?Execute node scripts/ambiente.mjs subir}:5432"]
+    healthcheck:
+      # Por TCP, não pelo socket: na primeira subida o servidor temporário do init responde no socket antes de o
+      # definitivo escutar na rede, e quem depende do banco subiria contra um servidor prestes a ser desligado.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d app"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [backend]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/identity_provider
+      KC_DB_USERNAME: identity_owner
+      KC_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      # O endereço que o navegador usa, com a porta do host: é o emissor dos tokens. Dentro da rede, o Keycloak escuta na 8080.
+      KC_HOSTNAME: http://identity.localhost:${KEYCLOAK_PORT:?Execute node scripts/ambiente.mjs subir}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      KC_HTTP_MANAGEMENT_HEALTH_ENABLED: "true"
+      # O realm lê o servidor SMTP destas variáveis (smtpServer); no local, o Mailpit, sem TLS nem autenticação.
+      DEVKIT_PRODUTO_SMTP_HOST: mailpit
+      DEVKIT_PRODUTO_SMTP_PORT: "1025"
+      # Segredo do client devkit-produto-web, o do BFF do front (DB-WEB-02). O mesmo vai em admin/.env.
+      DEVKIT_PRODUTO_WEB_CLIENT_SECRET: ${DEVKIT_PRODUTO_WEB_CLIENT_SECRET:?Execute node scripts/ambiente.mjs subir}
+      # Origem do front para o "Voltar para o Devkit Produto" das páginas do login (tema devkit-produto, RN-AUT-31).
+      # Também resolve o marcador da origem no client do front, se o realm for importado direto de infra/keycloak/realm.json.
+      DEVKIT_PRODUTO_WEB_ORIGIN: http://localhost:${FRONT_PORT:?Execute node scripts/ambiente.mjs subir}
+    ports: ["127.0.0.1:${KEYCLOAK_PORT:?Execute node scripts/ambiente.mjs subir}:8080"]
+    volumes:
+      - ./.local/realm-local.json:/opt/keycloak/data/import/realm.json:ro
+      # Tema de login do Devkit Produto (admin/keycloak-theme), gerado por node scripts/build-login-theme.mjs.
+      - ./.local/keycloak-providers:/opt/keycloak/providers:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      mailpit: { condition: service_healthy }
+    networks: [backend]
+  # Caixa de e-mail de teste: captura toda mensagem do Keycloak e da API locais e não entrega a ninguém. Só no local.
+  # Interface na porta MAILPIT_UI_PORT do .env; SMTP, para quem roda no host, na MAILPIT_SMTP_PORT.
+  mailpit:
+    image: axllent/mailpit:v1.31.4
+    ports: ["127.0.0.1:${MAILPIT_SMTP_PORT:?Execute node scripts/ambiente.mjs subir}:1025", "127.0.0.1:${MAILPIT_UI_PORT:?Execute node scripts/ambiente.mjs subir}:8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [backend]
+  migrate:
+    build:
+      context: ./back
+      dockerfile: src/hosts/Host.Api/Dockerfile
+    image: ${COMPOSE_PROJECT_NAME:-devkit-produto-local}:local
+    command: ["migrate"]
+    environment: &api-environment
+      ASPNETCORE_ENVIRONMENT: Development
+      # O emissor é o endereço do navegador (a porta do host); a descoberta e as chaves a API busca no Keycloak pela rede
+      # interna, mantendo o Host do emissor (Oidc:BackchannelAddress, só em desenvolvimento).
+      Oidc__Authority: http://identity.localhost:${KEYCLOAK_PORT:?Execute node scripts/ambiente.mjs subir}/realms/devkit-produto
+      Oidc__BackchannelAddress: http://keycloak:8080
+      Oidc__Audience: devkit-produto-api
+      Oidc__RequireHttpsMetadata: "false"
+      # O nome do produto vem do ambiente, não do código da API (DB-API-22): o serviço na telemetria e o título do OpenAPI.
+      OTEL_SERVICE_NAME: DevkitProduto.Api
+      OpenApi__Title: Devkit Produto API
+      Database__MigrateOnStartup: "false"
+      Database__RuntimeRole: api_runtime
+      AllowedHosts: "localhost;127.0.0.1;api"
+    secrets:
+      - source: migrator-db
+        target: ConnectionStrings__Database
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [backend]
+  bootstrap:
+    image: ${COMPOSE_PROJECT_NAME:-devkit-produto-local}:local
+    profiles: [setup]
+    command: ["bootstrap-identity"]
+    environment:
+      <<: *api-environment
+      Bootstrap__Subject: ${DEV_ADMIN_SUBJECT:?}
+      Bootstrap__Name: Conta de desenvolvimento
+      Bootstrap__Email: developer@example.test
+    secrets:
+      - source: runtime-db
+        target: ConnectionStrings__Database
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [backend]
+  api:
+    image: ${COMPOSE_PROJECT_NAME:-devkit-produto-local}:local
+    environment:
+      <<: *api-environment
+      # Endereço vazio: a telemetria (OTLP) não sai da máquina, e os logs ficam no console.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ""
+      Observability__TraceSampleRatio: "1.0"
+      Cors__AllowedOrigins__0: http://localhost:${FRONT_PORT:?Execute node scripts/ambiente.mjs subir}
+      # Envio de e-mail pelo Mailpit (ADR-018). Templates do ambiente montados só leitura: trocar um arquivo e reiniciar
+      # a API muda o e-mail, sem build.
+      Email__From: no-reply@devkit-produto.test
+      Email__FromName: Devkit Produto (ambiente local)
+      Email__Smtp__Host: mailpit
+      Email__Smtp__Port: "1025"
+      Email__Smtp__Security: None
+      Email__Templates__Path: /app/email-templates
+    ports: ["127.0.0.1:${API_PORT:?Execute node scripts/ambiente.mjs subir}:8080"]
+    volumes:
+      - ./infra/email/templates:/app/email-templates:ro
+    secrets:
+      - source: runtime-db
+        target: ConnectionStrings__Database
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      keycloak: { condition: service_started }
+      mailpit: { condition: service_healthy }
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    stop_grace_period: 30s
+    networks: [backend]
+networks:
+  backend: {}
+volumes:
+  postgres-data: {}
+secrets:
+  runtime-db: { file: ./.local/runtime-db }
+  migrator-db: { file: ./.local/migrator-db }

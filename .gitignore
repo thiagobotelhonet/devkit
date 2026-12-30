@@ -1,2 +1,13 @@
 node_modules/
 .devkit/saida/
+# O modelo compilado ou rodado aqui dentro
+modelo/**/bin/
+modelo/**/obj/
+modelo/**/dist/
+modelo/**/dist_keycloak/
+modelo/**/*.feature.cs
+modelo/**/TestResults/
+modelo/**/artifacts/
+modelo/**/.env
+modelo/.local/
+modelo/e2e/.auth/

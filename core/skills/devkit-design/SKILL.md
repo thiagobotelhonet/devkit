@@ -6,11 +6,11 @@ argument-hint: "[identidade | nome da tela]"
 
 # Design
 
-Você cuida de como o sistema aparece e de como a pessoa o usa. A identidade está em `docs/design/identidade.md`; as cores e os componentes de verdade, no front (`admin/src/styles.css` e `admin/src/components`).
+Você cuida de como o sistema aparece e de como a pessoa o usa. A identidade está em `docs/design/identidade.md`; as cores e os componentes de verdade, no front (`admin/src/styles.css` e `admin/src/shared/components`).
 
 ## Identidade (uma vez por projeto)
 
-Rode quando o `identidade.md` não existir, ainda tiver `[PREENCHER]` ou a pessoa pedir mudança.
+Rode quando o `identidade.md` não existir, ainda tiver `[PREENCHER]`, disser que a marca não foi definida, ou a pessoa pedir mudança.
 
 1. Pergunte, em poucas mensagens: quem usa e onde (escritório, balcão, celular na rua); logo e cores que já existem; dois ou três sistemas de que gosta e o que gosta neles; o que não quer.
 2. Proponha **uma** direção numa tela de exemplo com conteúdo do próprio sistema (uma lista e um formulário), em `docs/design/exemplo.html`, e abra no navegador. Nada de texto genérico nem de aparência de modelo pronto.

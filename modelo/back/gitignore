@@ -1,0 +1,11 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+*.swp
+# Recriados pelo Reqnroll a cada build a partir dos arquivos .feature.
+*.feature.cs
+# Identificador da telemetria do Reqnroll, gravado ao lado do projeto quando ~/.local/share não existe (contêiner novo).
+**/Reqnroll/userid

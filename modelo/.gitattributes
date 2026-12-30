@@ -1,0 +1,5 @@
+# LF em todo arquivo de texto, também no checkout do Windows: o Biome e o `back/.editorconfig` formatam com LF, os
+# scripts rodam em contêiner Linux (CRLF quebra o shebang, "bash\r", e o init do PostgreSQL local) e os hooks do Git
+# rodam no sh. Sem isto, o clone feito com `core.autocrlf=true` troca o fim de linha de todo arquivo e as verificações
+# reprovam o repositório sem ninguém ter escrito nada. `text=auto` continua detectando binário sozinho.
+* text=auto eol=lf

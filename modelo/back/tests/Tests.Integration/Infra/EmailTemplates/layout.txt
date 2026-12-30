@@ -1,0 +1,3 @@
+{{content}}
+--
+Rodapé de teste

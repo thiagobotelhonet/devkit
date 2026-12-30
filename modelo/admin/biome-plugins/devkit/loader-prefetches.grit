@@ -1,0 +1,51 @@
+language js
+
+// O loader da rota dispara a consulta e não espera: void context.queryClient.query(opções).catch(() => {}).
+// API-06: ensureQueryData, prefetchQuery e fetchQuery no loader, e staleTime: "static".
+// API-09: loader async, ou que devolve a promessa da consulta (return, ou corpo de seta sem void).
+// O beforeLoad fica de fora: as guardas de sessão e de acesso esperam de propósito.
+or {
+  or {
+    `$client.ensureQueryData($...)`,
+    `$client.prefetchQuery($...)`,
+    `$client.fetchQuery($...)`
+  } as $call where {
+    $call <: within or {
+      JsPropertyObjectMember(name=`loader`),
+      JsMethodObjectMember(name=`loader`)
+    },
+    register_diagnostic(span=$call, message="API-06 — O carregamento usa queryClient.query, sem ensureQueryData nem static: troque por void context.queryClient.query(opções).catch(() => {}); ensureQueryData, prefetchQuery e fetchQuery estão @deprecated.")
+  },
+  JsPropertyObjectMember(name=`staleTime`, value=$value) where {
+    $value <: r"[\"'`]static[\"'`]",
+    register_diagnostic(span=$value, message="API-06 — O carregamento usa queryClient.query, sem ensureQueryData nem static: com staleTime \"static\", a consulta nunca busca de novo e a tela fica com o dado da primeira visita.")
+  },
+  JsPropertyObjectMember(name=`loader`, value=$loader) where {
+    $loader <: r"(?s)async\b.*",
+    register_diagnostic(span=$loader, message="API-09 — Carregamento da rota não espera a API: o loader não é async; dispare com void context.queryClient.query(opções).catch(() => {}) e deixe a tela tratar carregamento e falha.")
+  },
+  JsMethodObjectMember(name=`loader`) as $loader where {
+    $loader <: r"(?s)async\b.*",
+    register_diagnostic(span=$loader, message="API-09 — Carregamento da rota não espera a API: o loader não é async; dispare com void context.queryClient.query(opções).catch(() => {}) e deixe a tela tratar carregamento e falha.")
+  },
+  JsPropertyObjectMember(name=`loader`, value=JsArrowFunctionExpression(body=$body)) where {
+    $body <: not JsFunctionBody(),
+    $body <: not JsUnaryExpression(),
+    $body <: or {
+      contains `$client.query($...)`,
+      contains `Promise.all($...)`
+    },
+    register_diagnostic(span=$body, message="API-09 — Carregamento da rota não espera a API: o loader não devolve a promessa da consulta; escreva void context.queryClient.query(opções).catch(() => {}).")
+  },
+  JsReturnStatement() as $return where {
+    $return <: within or {
+      JsPropertyObjectMember(name=`loader`),
+      JsMethodObjectMember(name=`loader`)
+    },
+    $return <: or {
+      contains `$client.query($...)`,
+      contains `Promise.all($...)`
+    },
+    register_diagnostic(span=$return, message="API-09 — Carregamento da rota não espera a API: o loader não devolve a promessa da consulta; escreva void context.queryClient.query(opções).catch(() => {}).")
+  }
+}

@@ -1,0 +1,29 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+# Node
+node_modules/
+dist/
+.vite/
+# Ambiente
+.env
+*.log
+.DS_Store
+.idea/
+.worktrees/
+.local/
+.secrets/
+.env.*
+artifacts/
+# Sessão guardada pelos testes de tela
+e2e/.auth/
+# Claude Code: entra o que é do projeto; o settings.local.json e afins são de cada máquina.
+.claude/*
+!.claude/launch.json
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
+!.claude/agents/

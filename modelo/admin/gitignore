@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.tanstack/
+.env*
+!.env.example
+!.env.mock
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.DS_Store
+.claude/settings.local.json
+# Saída do Keycloakify (o .jar do tema de login)
+keycloak-theme/dist_keycloak/
+# Recursos do Keycloak que o Keycloakify copia para o modo de desenvolvimento
+keycloak-theme/public/keycloakify-dev-resources/

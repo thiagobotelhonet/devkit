@@ -1,0 +1,59 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
+  "overrides": [
+    {
+      "includes": ["src/**", "!src/shared/components/ui/**"],
+      "plugins": [
+        "./biome-plugins/devkit/no-as-child.grit",
+        "./biome-plugins/devkit/no-palette-colors.grit",
+        "./biome-plugins/devkit/no-arbitrary-values.grit",
+        "./biome-plugins/devkit/no-leading-slash-api-path.grit"
+      ]
+    },
+    {
+      "includes": [
+        "src/**",
+        "!src/shared/components/ui/**",
+        "!src/shared/testing/**",
+        "!src/**/tests/**",
+        "!src/**/*.test.ts",
+        "!src/**/*.test.tsx"
+      ],
+      "plugins": ["./biome-plugins/devkit/no-native-elements.grit"]
+    },
+    {
+      "includes": [
+        "src/**",
+        "!src/routes/__root.tsx",
+        "!src/shared/components/ui/**",
+        "!src/shared/testing/**",
+        "!src/**/tests/**",
+        "!src/**/*.test.ts",
+        "!src/**/*.test.tsx"
+      ],
+      "plugins": ["./biome-plugins/devkit/single-toaster.grit"]
+    },
+    {
+      "includes": ["src/routes/**", "src/**/*.queries.ts"],
+      "plugins": ["./biome-plugins/devkit/loader-prefetches.grit"]
+    },
+    {
+      "includes": ["src/features/**"],
+      "plugins": ["./biome-plugins/devkit/module-root-boundary.grit"]
+    },
+    {
+      "includes": ["src/**", "!src/shared/**"],
+      "plugins": ["./biome-plugins/devkit/module-boundary.grit"]
+    },
+    {
+      "includes": ["src/shared/**", "!src/shared/components/ui/**"],
+      "plugins": ["./biome-plugins/devkit/shared-without-features.grit"]
+    },
+    {
+      "includes": ["devkit/**", "biome-plugins/devkit/**"],
+      "formatter": { "enabled": false },
+      "linter": { "enabled": false },
+      "assist": { "enabled": false }
+    }
+  ]
+}
